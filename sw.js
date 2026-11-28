@@ -1,34 +1,34 @@
 /* Generated with build-release.py. Cache ownership is the full registration
    scope, never a shared origin-wide prefix. */
-const SHELL_VERSION="20261024-designer-kemchand-d6b77c04f6";
+const SHELL_VERSION="20261128-designer-metadata-5873f99ab2";
 const RESOURCES=[
   {
-    "url": "index.html?release=20261024-designer-kemchand-d6b77c04f6",
+    "url": "index.html?release=20261128-designer-metadata-5873f99ab2",
     "key": "index.html",
-    "sha256": "2020202063e77875977a5674c4667eebb71f486b06447c060192918cfca16073"
+    "sha256": "6c305d5346cbc46cd99ef5bd2d84f19792e94c10e6304ec6ce36136bfcc6f0ec"
   },
   {
-    "url": "storefront.css?v=20261024-designer-kemchand-d6b77c04f6",
+    "url": "storefront.css?v=20261128-designer-metadata-5873f99ab2",
     "sha256": "47467a2c580a6b5cd99e1073cc431cc25e6c153cfcb40fc973abc56b2f11af57"
   },
   {
-    "url": "media-policy.js?v=20261024-designer-kemchand-d6b77c04f6",
+    "url": "media-policy.js?v=20261128-designer-metadata-5873f99ab2",
     "sha256": "96716768dcc89ed01dec49ef1fd76477180426d9f0ac09d4cfc697e357e25bef"
   },
   {
-    "url": "variants.js?v=20261024-designer-kemchand-d6b77c04f6",
-    "sha256": "92df1a00a967df75e62c9332da1d722e4fa3ad955df0ad371d2398b9b3485d1c"
+    "url": "variants.js?v=20261128-designer-metadata-5873f99ab2",
+    "sha256": "a5add9d57adec6fac683618fb4358ff75114c27c87c0a6de7866a127acd42a77"
   },
   {
-    "url": "app.js?v=20261024-designer-kemchand-d6b77c04f6",
-    "sha256": "ed35a1fc2b473ddde53a6d156512a51c534237dad72960eee9210d1ec7dcbef4"
+    "url": "app.js?v=20261128-designer-metadata-5873f99ab2",
+    "sha256": "e6bcf72a37dd903a847f7a342ebb2d7e5b3748081a32be9e2459fe744ace10f0"
   },
   {
-    "url": "search-fallback.js?v=20261024-designer-kemchand-d6b77c04f6",
+    "url": "search-fallback.js?v=20261128-designer-metadata-5873f99ab2",
     "sha256": "4cc7168e260f63ebe0ecfa67ac2c16016bbb8049bb3c19d8d44b6db8a73f236e"
   },
   {
-    "url": "cart-feedback.js?v=20261024-designer-kemchand-d6b77c04f6",
+    "url": "cart-feedback.js?v=20261128-designer-metadata-5873f99ab2",
     "sha256": "94b2436fa53531cd59c01af9f99398c1e072fe1e10b51b3962fafab89cbf1d90"
   }
 ];
