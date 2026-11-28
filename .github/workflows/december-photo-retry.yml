@@ -1,0 +1,84 @@
+name: December supplier photo retry
+on:
+  push:
+    branches: [december-2026-photo-retry]
+    paths: ['.github/workflows/december-photo-retry.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check requests Pillow
+      - name: Fetch and validate exact supplier images
+        run: |
+          python - <<'PY'
+          import io, json, pathlib, zipfile, time, hashlib, re
+          from concurrent.futures import ThreadPoolExecutor
+          import requests
+          from PIL import Image, ImageOps
+          ids=[20339,20364,26408,26409,19749,26112,26113,26406,26407,25973,25981,24991,24992,24993,24994,24995,24996,24997,24998,10698,11464,26226,26227,26006,26007,25715,25848,26476,25772,26166,26167,20539,25787,25788,25784,25785,25786,25761,25758,25759,25760,25781,25782,25783,25809,25795,25800,25767,25792,25810,25794,25799,25796,25797,25762,25766,25765,25793,25775,25776,25768,25779,25791,25764,25763,20389]
+          assert len(ids)==len(set(ids))==66
+          root=pathlib.Path('photo-review')
+          root.mkdir()
+          Image.MAX_IMAGE_PIXELS=40000000
+          def collect(article):
+              url=f'https://price.tetchair.ru/download_photo/?id={article}'
+              result={'article':article,'url':url,'images':[]}
+              for n in range(3):
+                  try:
+                      with requests.get(url, headers={'User-Agent':'Mozilla/5.0 (compatible; FORMA-media/1.0)'},stream=True,timeout=(15,35)) as response:
+                          response.raise_for_status()
+                          raw=bytearray()
+                          for chunk in response.iter_content(65536):
+                              raw.extend(chunk)
+                              if len(raw)>100*1024*1024: raise ValueError('archive exceeds limit')
+                      with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                          members=[m for m in archive.infolist() if not m.is_dir() and pathlib.Path(m.filename).suffix.lower() in {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'} and 0<m.file_size<=40*1024*1024]
+                          members.sort(key=lambda m:(not bool(re.search(r'основн|main|front|фасад',m.filename,re.I)),m.filename))
+                          folder=root/str(article)
+                          folder.mkdir(exist_ok=True)
+                          seen=set()
+                          for m in members[:60]:
+                              try:
+                                  b=archive.read(m)
+                                  digest=hashlib.sha256(b).hexdigest()
+                                  if digest in seen: continue
+                                  with Image.open(io.BytesIO(b)) as orig:
+                                      im=ImageOps.exif_transpose(orig)
+                                      im.load()
+                                      if min(im.size)<250: continue
+                                      im.thumbnail((1500,1500),Image.Resampling.LANCZOS)
+                                      im=im.convert('RGB') if im.mode not in ('RGB','RGBA') else im
+                                      name=f'{len(result["images"]):02d}.webp'
+                                      im.save(folder/name,'WEBP',quality=86,method=4)
+                                  seen.add(digest)
+                                  result['images'].append({'file':f'{article}/{name}','originalName':m.filename,'sha256':digest})
+                              except Exception: continue
+                      if not result['images']: raise ValueError('no valid images')
+                      result['status']='downloaded_for_visual_review'
+                      break
+                  except Exception as e:
+                      result['error']=str(e)
+                      time.sleep(2*(n+1))
+              else: result['status']='needs_photo_search'
+              if result['images']: result.pop('error',None)
+              print(article,result['status'],len(result['images']),flush=True)
+              return result
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(collect,ids))
+          summary={'requested':len(ids),'downloaded':sum(bool(r['images']) for r in results),'images':sum(len(r['images']) for r in results),'results':results}
+          (root/'report.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+          print({k:v for k,v in summary.items() if k!='results'})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: december-supplier-photo-review
+          path: photo-review/
+          retention-days: 7
+          if-no-files-found: error
