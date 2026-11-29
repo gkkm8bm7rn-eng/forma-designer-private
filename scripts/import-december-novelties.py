@@ -184,9 +184,9 @@ js=js.replace(old,'const DECEMBER_VARIANT_ALIASES=new Map('+alias_js+');\nconst 
 old='some(v=>(Number(v.sourceId)>=1724'
 assert js.count(old)==1
 js=js.replace(old,'some(v=>v.isNew===true||(Number(v.sourceId)>=1724')
-old='restoreSharedState();if(state.cart'
+old='restoreSharedState();expandedMobileCategory'
 assert js.count(old)==1
-js=js.replace(old,'restoreSharedState();migrateDecemberCartAliases();if(state.cart')
+js=js.replace(old,'restoreSharedState();migrateDecemberCartAliases();expandedMobileCategory')
 old="async function openProduct(id,sourceId,{historyMode='push'}={}){const s="
 assert js.count(old)==1
 js=js.replace(old,"async function openProduct(id,sourceId,{historyMode='push'}={}){const alias=DECEMBER_VARIANT_ALIASES.get(Number(sourceId));if(alias){const target=state.products.find(p=>p.variants.some(v=>Number(v.sourceId)===alias));if(target){id=target.id;sourceId=alias}}const s=")
