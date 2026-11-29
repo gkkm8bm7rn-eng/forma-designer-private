@@ -1,0 +1,102 @@
+name: Validate December novelties release
+on:
+  push:
+    branches: [december-2026-photo-retry]
+    paths: ['.github/workflows/validate-december-release.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: december-2026-photo-retry
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: december-supplier-photo-review
+          run-id: 46193134823
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/december-review
+      - run: pip install --disable-pip-version-check Pillow
+      - name: Build exact reviewed records and release
+        run: |
+          python scripts/import-december-novelties.py /tmp/december-review
+          python scripts/build-release.py 20261129-december-novelties
+          node --check app.js
+          node --check variants.js
+          node --check media-policy.js
+          node --check cart-feedback.js
+          node --check sw.js
+          node scripts/check-mobile-reliability.mjs
+          node scripts/check-cache-lifecycle.cjs
+      - name: Install mobile browser
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          npx playwright install --with-deps webkit
+      - name: Mobile storefront and new-article checks
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/forma-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sSf http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/smoke-iphone-webkit.mjs
+          node scripts/check-ios-scroll-gap.mjs
+          node scripts/check-ios-visual-paint.mjs
+          node scripts/check-cart-mobile-webkit.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {webkit,devices} from 'playwright';
+          const report=JSON.parse(readFileSync('data/december-novelties-release-report.json'));
+          const browser=await webkit.launch({headless:true});
+          const ctx=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'allow'});
+          const page=await ctx.newPage(),errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          const base='http://127.0.0.1:8765/?tetopt_internal=on';
+          try{
+            for(const article of ['20339','26408','24993','24997','26227','26006','25715','25772','25793','20389']){
+              const r=report.results.find(v=>v.article===article);
+              await page.goto(base+'#product='+r.modelId+'&variant='+r.sourceId,{waitUntil:'domcontentloaded',timeout:45000});
+              await page.locator('#productDialog[open]').waitFor({timeout:30000});
+              await page.waitForFunction(a=>document.querySelector('#productDetail')?.textContent.includes('арт. '+a),article,{timeout:30000});
+              await page.waitForFunction(img=>Array.from(document.querySelectorAll('#productDetail img')).some(i=>i.src.endsWith(img)&&i.complete&&i.naturalWidth>0),r.images[0],{timeout:30000});
+              assert.ok((await page.locator('#productDetail').textContent()).includes(r.name));
+              console.log('PASS new article',article,r.designerPrice);
+            }
+            await page.goto(base+'#search=24991',{waitUntil:'domcontentloaded'});
+            await page.locator('#searchInput').fill('24991');
+            await page.waitForFunction(()=>document.querySelectorAll('#productGrid .product-card').length===1,{},{timeout:20000});
+            await page.goto(base+'#product=model-150&variant=574',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.querySelector('#productDetail')?.textContent.includes('арт. 24991'),null,{timeout:30000});
+            assert.deepEqual(errors,[]);
+            console.log('PASS exact article search, legacy variant redirect, new photos, mobile details');
+          }finally{await ctx.close();await browser.close()}
+          JS
+      - name: Commit only validated release to isolated branch
+        run: |
+          git config user.name 'FORMA media bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add app.js index.html sw.js storefront.css data/catalog-index.json data/category-assignments.json data/details data/december-novelties-release-report.json assets/products
+          git diff --cached --stat
+          git commit -m 'Prepare verified December catalog release (59 photo-ready articles)'
+          git push origin HEAD:december-2026-photo-retry
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: december-catalog-validation-report
+          path: data/december-novelties-release-report.json
+          retention-days: 7
+          if-no-files-found: warn
