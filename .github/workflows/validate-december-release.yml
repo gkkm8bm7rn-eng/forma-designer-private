@@ -69,17 +69,18 @@ jobs:
           try{
             for(const article of ['20339','26408','24993','24997','26227','26006','25715','25772','25793','20389']){
               const r=report.results.find(v=>v.article===article);
-              await page.goto(base+'#product='+r.modelId+'&variant='+r.sourceId,{waitUntil:'domcontentloaded',timeout:45000});
+              await page.goto(base+'&check='+article+'#product='+r.modelId+'&variant='+r.sourceId,{waitUntil:'domcontentloaded',timeout:45000});
               await page.locator('#productDialog[open]').waitFor({timeout:30000});
               await page.waitForFunction(a=>document.querySelector('#productDetail')?.textContent.includes('арт. '+a),article,{timeout:30000});
               await page.waitForFunction(img=>Array.from(document.querySelectorAll('#productDetail img')).some(i=>i.src.endsWith(img)&&i.complete&&i.naturalWidth>0),r.images[0],{timeout:30000});
               assert.ok((await page.locator('#productDetail').textContent()).includes(r.name));
               console.log('PASS new article',article,r.designerPrice);
             }
-            await page.goto(base+'#search=24991',{waitUntil:'domcontentloaded'});
+            await page.goto(base+'&check=search',{waitUntil:'domcontentloaded'});
+            await page.locator('#productGrid .product-card').first().waitFor({timeout:30000});
             await page.locator('#searchInput').fill('24991');
             await page.waitForFunction(()=>document.querySelectorAll('#productGrid .product-card').length===1,{},{timeout:20000});
-            await page.goto(base+'#product=model-150&variant=574',{waitUntil:'domcontentloaded'});
+            await page.goto(base+'&check=legacy#product=model-150&variant=574',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>document.querySelector('#productDetail')?.textContent.includes('арт. 24991'),null,{timeout:30000});
             assert.deepEqual(errors,[]);
             console.log('PASS exact article search, legacy variant redirect, new photos, mobile details');
