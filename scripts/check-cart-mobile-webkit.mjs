@@ -42,8 +42,19 @@ try{
     await page.waitForFunction(()=>document.querySelector('#recentRow .recent-card'));
     await page.goBack({waitUntil:'domcontentloaded',timeout:15000}).catch(()=>{});
     await page.waitForTimeout(250);
-    await page.locator('#recentRow .recent-card [data-add]').first().evaluate(e=>e.click());
-    await page.waitForFunction(()=>document.querySelector('#recentRow .recent-bottom.has-cart-quantity .card-cart-quantity'));
+    // The existing quantity hides the original Add button. Exercise the visible
+    // stepper that the customer actually taps, and await its resulting value.
+    const recent=page.locator('#recentRow .recent-card').first();
+    const recentPlus=recent.locator('.card-cart-quantity [data-card-cart-delta="1"]');
+    await recentPlus.waitFor({state:'visible',timeout:10000});
+    const key=await recent.locator('.card-cart-quantity').getAttribute('data-cart-key');
+    const catalogKey=await page.locator('#productGrid .card-cart-quantity').first().getAttribute('data-cart-key');
+    assert.equal(key,catalogKey,'Recently viewed must refer to the same variant');
+    assert.equal(await recent.locator('.card-cart-quantity strong').textContent(),'1');
+    await recentPlus.click();
+    await page.waitForFunction(()=>document.querySelector('#recentRow .recent-bottom.has-cart-quantity .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem('forma:cart')||'{}')[k]===2,key,{timeout:10000});
+    await page.waitForFunction(()=>document.querySelector('#productGrid .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
     result=await measure(page,'#recentRow .recent-card .recent-bottom.has-cart-quantity');
     assertNoOverlap(result,width,'recent');
     assert.equal(result.counter,'2','Adding the same variant from recently viewed must update quantity');
