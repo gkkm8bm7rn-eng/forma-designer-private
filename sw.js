@@ -1,34 +1,34 @@
 /* Generated with build-release.py. Cache ownership is the full registration
    scope, never a shared origin-wide prefix. */
-const SHELL_VERSION="20261128-designer-metadata-5873f99ab2";
+const SHELL_VERSION="20261129-december-novelties-e828920b37";
 const RESOURCES=[
   {
-    "url": "index.html?release=20261128-designer-metadata-5873f99ab2",
+    "url": "index.html?release=20261129-december-novelties-e828920b37",
     "key": "index.html",
-    "sha256": "6c305d5346cbc46cd99ef5bd2d84f19792e94c10e6304ec6ce36136bfcc6f0ec"
+    "sha256": "d43cfc1af53475a3bf6a980d5df8ddad0b6724d9002f33b2a5e877f7a1f3de29"
   },
   {
-    "url": "storefront.css?v=20261128-designer-metadata-5873f99ab2",
+    "url": "storefront.css?v=20261129-december-novelties-e828920b37",
     "sha256": "47467a2c580a6b5cd99e1073cc431cc25e6c153cfcb40fc973abc56b2f11af57"
   },
   {
-    "url": "media-policy.js?v=20261128-designer-metadata-5873f99ab2",
+    "url": "media-policy.js?v=20261129-december-novelties-e828920b37",
     "sha256": "96716768dcc89ed01dec49ef1fd76477180426d9f0ac09d4cfc697e357e25bef"
   },
   {
-    "url": "variants.js?v=20261128-designer-metadata-5873f99ab2",
+    "url": "variants.js?v=20261129-december-novelties-e828920b37",
     "sha256": "a5add9d57adec6fac683618fb4358ff75114c27c87c0a6de7866a127acd42a77"
   },
   {
-    "url": "app.js?v=20261128-designer-metadata-5873f99ab2",
-    "sha256": "e6bcf72a37dd903a847f7a342ebb2d7e5b3748081a32be9e2459fe744ace10f0"
+    "url": "app.js?v=20261129-december-novelties-e828920b37",
+    "sha256": "103f4de8f8cafbe911fb0cd350ed4e35cb302044e06d4744d9351313d208add9"
   },
   {
-    "url": "search-fallback.js?v=20261128-designer-metadata-5873f99ab2",
+    "url": "search-fallback.js?v=20261129-december-novelties-e828920b37",
     "sha256": "4cc7168e260f63ebe0ecfa67ac2c16016bbb8049bb3c19d8d44b6db8a73f236e"
   },
   {
-    "url": "cart-feedback.js?v=20261128-designer-metadata-5873f99ab2",
+    "url": "cart-feedback.js?v=20261129-december-novelties-e828920b37",
     "sha256": "94b2436fa53531cd59c01af9f99398c1e072fe1e10b51b3962fafab89cbf1d90"
   }
 ];
