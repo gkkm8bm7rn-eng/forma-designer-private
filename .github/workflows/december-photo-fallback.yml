@@ -1,0 +1,111 @@
+name: Retry seven missing December photo banks
+on:
+  push:
+    branches: [december-2026-photo-retry]
+    paths: ['.github/workflows/december-photo-fallback.yml']
+permissions:
+  contents: read
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check requests Pillow beautifulsoup4
+      - name: Retrieve official photo bank responses without modifying catalog
+        run: |
+          python - <<'PY'
+          import io, json, pathlib, zipfile, re, hashlib, time
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urljoin, urlparse
+          import requests
+          from bs4 import BeautifulSoup
+          from PIL import Image, ImageOps
+          root=pathlib.Path('fallback-review');root.mkdir()
+          ids=[25761,25792,25799,25796,25765,25768,25763]
+          Image.MAX_IMAGE_PIXELS=40000000
+          def collect(id):
+              folder=root/str(id);folder.mkdir(exist_ok=True)
+              s=requests.Session()
+              s.headers.update({'User-Agent':'Mozilla/5.0 (compatible; FORMA-media/1.0)'})
+              info={'article':id,'requests':[],'images':[]}
+              seen=set()
+              def save(raw,source,name):
+                  try:
+                      digest=hashlib.sha256(raw).hexdigest()
+                      if digest in seen:return
+                      with Image.open(io.BytesIO(raw)) as orig:
+                          im=ImageOps.exif_transpose(orig);im.load()
+                          if min(im.size)<250:return
+                          im.thumbnail((1500,1500),Image.Resampling.LANCZOS)
+                          if im.mode not in ('RGB','RGBA'):im=im.convert('RGB')
+                          fn=f'{len(info["images"]):02d}.webp'
+                          im.save(folder/fn,'WEBP',quality=86,method=4)
+                      seen.add(digest);info['images'].append({'file':f'{id}/{fn}','source':source,'originalName':name,'sha256':digest})
+                  except Exception as e: info.setdefault('decodeErrors',[]).append(str(e))
+              def get(url):
+                  try:
+                      with s.get(url,timeout=(15,35),stream=True) as resp:
+                          raw=bytearray()
+                          for chunk in resp.iter_content(65536):
+                              raw.extend(chunk)
+                              if len(raw)>100*1024*1024: raise ValueError('too large')
+                          info['requests'].append({'url':url,'final':resp.url,'status':resp.status_code,'type':resp.headers.get('Content-Type'),'size':len(raw)})
+                          if resp.status_code==200:return bytes(raw),resp.url
+                  except Exception as e:info['requests'].append({'url':url,'error':str(e)})
+                  return b'',url
+              direct=f'https://price.tetchair.ru/download_photo/?id={id}'
+              for attempt in range(2):
+                  raw,url=get(direct)
+                  if zipfile.is_zipfile(io.BytesIO(raw)):
+                      with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                          for m in sorted(z.infolist(),key=lambda m:(not bool(re.search(r'основн|main|front|фасад',m.filename,re.I)),m.filename)):
+                              if not m.is_dir() and pathlib.Path(m.filename).suffix.lower() in {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'} and 0<m.file_size<=40*1024*1024:save(z.read(m),url,m.filename)
+                  elif raw:
+                      save(raw,url,'direct response')
+                      if not info['images']:(folder/f'direct-{attempt}.txt').write_text(raw[:100000].decode('utf-8','replace'),encoding='utf-8')
+                  if info['images']:break
+                  time.sleep(2)
+              if not info['images']:
+                  page=f'https://tetchair.ru/about/foto/?catalog_id=&good_id={id}&page=1'
+                  raw,url=get(page)
+                  if raw:
+                      html=raw.decode('utf-8','replace')
+                      (folder/'photobank.html').write_text(html,encoding='utf-8')
+                      soup=BeautifulSoup(html,'html.parser')
+                      info['pageTitle']=soup.title.get_text(strip=True) if soup.title else ''
+                      links=[]
+                      for tag in soup.find_all(['a','img']):
+                          for attr in ('href','src','data-src','data-original','data-full','data-large'):
+                              val=tag.get(attr)
+                              if not val:continue
+                              target=urljoin(url,val)
+                              host=urlparse(target).hostname or ''
+                              if (host=='tetchair.ru' or host.endswith('.tetchair.ru')) and target not in links and re.search(r'\.(jpg|jpeg|png|webp|zip)(?:\?|$)|download_photo',target,re.I):
+                                  links.append(target)
+                      info['candidateLinks']=links[:100]
+                      # Archive URLs with exact good ID are unambiguous. Other links
+                      # are retained in the HTML for manual article-specific review.
+                      for target in links:
+                          if re.search(r'(?:[?&](?:good_id|id)='+str(id)+r'(?:&|$))',target) and target!=direct:
+                              raw,final=get(target)
+                              if zipfile.is_zipfile(io.BytesIO(raw)):
+                                  with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                                      for m in z.infolist():
+                                          if not m.is_dir() and 0<m.file_size<=40*1024*1024 and pathlib.Path(m.filename).suffix.lower() in {'.jpg','.jpeg','.png','.webp'}:save(z.read(m),final,m.filename)
+                              elif raw:save(raw,final,'direct response')
+              info['status']='downloaded_for_visual_review' if info['images'] else 'needs_manual_search'
+              print(id,info['status'],len(info['images']),flush=True)
+              return info
+          with ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(collect,ids))
+          (root/'report.json').write_text(json.dumps({'requested':len(ids),'downloaded':sum(bool(x['images']) for x in results),'results':results},ensure_ascii=False,indent=2),encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: december-supplier-photo-fallback-review
+          path: fallback-review/
+          retention-days: 7
+          if-no-files-found: error
