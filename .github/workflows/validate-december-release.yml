@@ -2,7 +2,7 @@ name: Validate December novelties release
 on:
   push:
     branches: [december-2026-photo-retry]
-    paths: ['.github/workflows/validate-december-release.yml']
+    paths: ['.github/workflows/validate-december-release.yml', 'scripts/check-cart-mobile-webkit.mjs', 'scripts/import-december-novelties.py', 'scripts/december-import-plan.jsonl']
 permissions:
   contents: write
   actions: read
