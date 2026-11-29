@@ -9,7 +9,12 @@ try{
     const pageErrors=[];
     page.on('pageerror',err=>pageErrors.push(err.message));
     await page.goto('http://127.0.0.1:8765/?tetopt_internal=on#category=2',{waitUntil:'domcontentloaded',timeout:45000});
-    await page.waitForFunction(()=>document.querySelectorAll('#productGrid .product-card').length===19,null,{timeout:45000});
+    // The verified current baseline already has 20 models in this category.
+    // December changes add no bar-chair category models.
+    await page.locator('#productGrid .product-card').first().waitFor({timeout:45000});
+    const count=await page.locator('#productGrid .product-card').count();
+    assert.equal(count,20,'Bar and counter chair category model count');
+    console.log('PASS category 2 contains '+count+' models');
 
     const hint=await page.evaluate(()=>{
       const e=document.querySelector('.mobile-category-hint');
