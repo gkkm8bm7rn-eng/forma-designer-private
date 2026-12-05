@@ -75,9 +75,11 @@ function enrichCatalogProduct(product){
 const DECEMBER_VARIANT_ALIASES=new Map([[574,1813],[575,1814],[576,1815],[577,1816],[618,1817],[619,1818],[620,1819],[621,1820],[1006,1873],[1007,1874]]);
 const UNPUBLISHED_SOURCE_IDS=new Set(DECEMBER_VARIANT_ALIASES.keys());
 function migrateDecemberCartAliases(){let changed=false;for(const [oldId,newId] of DECEMBER_VARIANT_ALIASES){const old=String(oldId),next=String(newId);if(state.cart[old]){state.cart[next]=(Number(state.cart[next])||0)+Number(state.cart[old]);delete state.cart[old];changed=true}}if(changed)storage.write("forma:cart",state.cart)}
+// Runtime price alias for shared card/cart components; never use supplier cost.
+function designerDisplayPrice(v){const p=Number(v.designerPrice),r=Number(v.retailPrice);return Number.isFinite(p)&&Number.isFinite(r)&&p>0&&p<=r?p:0}
 function normalizeCatalogProducts(products){
   return products.map((product,index)=>{
-    const variants=(product.variants||[]).filter(variant=>!UNPUBLISHED_SOURCE_IDS.has(Number(variant.sourceId))).map(variant=>({...variant,wholesalePrice:Number(variant.designerPrice)>0?Number(variant.designerPrice):variant.wholesalePrice}));
+    const variants=(product.variants||[]).filter(variant=>!UNPUBLISHED_SOURCE_IDS.has(Number(variant.sourceId))).map(variant=>({...variant,wholesalePrice:designerDisplayPrice(variant)}));
     return enrichCatalogProduct({...product,name:stripPackaging(product.name),variants,variantCount:variants.length,_index:index,_selected:variants[0]?.sourceId});
   }).filter(product=>product.variants.length);
 }
@@ -145,9 +147,9 @@ function withCatalogPrices(full,p){
   const prices=new Map(p.variants.map(variant=>[String(variant.sourceId),variant]));
   const variants=full.variants.filter(variant=>!UNPUBLISHED_SOURCE_IDS.has(Number(variant.sourceId))).map(variant=>{
     const price=prices.get(String(variant.sourceId));
-    if(!price)return variant;
+    if(!price)throw Error('Несогласованное исполнение каталога');
     return {...variant,
-      wholesalePrice:Number(price.designerPrice)>0?Number(price.designerPrice):price.wholesalePrice,
+      wholesalePrice:designerDisplayPrice(price),
       designerPrice:price.designerPrice,
       designerDiscountPercent:price.designerDiscountPercent,
       retailPrice:price.retailPrice,...(price.article?{article:price.article,supplierName:price.supplierName,name:price.supplierName,specs:price.specs}:{})
