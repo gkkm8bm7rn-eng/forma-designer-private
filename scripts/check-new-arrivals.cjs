@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const start=app.indexOf('const KEMCHAND_NEW_IDS='),end=app.indexOf('function productCategoryButton(',start);
+assert(start>=0&&end>start);
+const order=new Function(app.slice(start,end)+'\nreturn {arrivalPriority,featuredCompare};')();
+assert(app.includes(":featuredCompare(a,b)});state.page="),'Default sort uses actual comparator');
+const hidden=new Set([...app.match(/const DECEMBER_VARIANT_ALIASES=new Map\((.*?)\);/)[1].matchAll(/\[(\d+),(\d+)\]/g)].map(m=>Number(m[1])));
+const p=JSON.parse(fs.readFileSync(path.join(root,'data/catalog-index.json'),'utf8')).products.map((p,i)=>({...p,_index:i,variants:p.variants.filter(v=>!hidden.has(Number(v.sourceId)))})).filter(p=>p.variants.length);
+const ranked=[...p].sort(order.featuredCompare);
+for(let i=1;i<ranked.length;i++)assert(order.arrivalPriority(ranked[i-1]).tier>=order.arrivalPriority(ranked[i]).tier,'New arrivals before old');
+const old={id:'old',_index:0,variants:[{sourceId:1}]},mixed={id:'mixed',_index:1,variants:[{sourceId:2},{sourceId:50000,isNew:true}]},fresh={id:'fresh',_index:2,variants:[{sourceId:50001,isNew:true}]};
+assert.deepEqual([old,mixed,fresh].sort(order.featuredCompare).map(x=>x.id),['fresh','mixed','old']);
+assert.equal(order.arrivalPriority({variants:[{sourceId:60000,isNew:true,date:'2000-01-01'}]}).tier,2);
+console.log('PASS: real designer default ordering, mixed cards, persistent new flags; '+ranked.length+' visible cards');
