@@ -1,0 +1,63 @@
+name: Stage exact existing designer media
+on:
+  push:
+    branches: ['audit/private-december-import-2026-12-05']
+    paths: ['.github/workflows/stage-exact-media.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify exact already-used images
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/expected.tsv" <<'EOF'
+          f17f749189155b677df8eb8eaf951d55ffcba655 assets/products/10298/00-main.webp
+          40a0494f8144d84db70f130c4ac778eb17f5ab91 assets/products/10298/01.webp
+          8e1ac0581922517e67dd8398f39ec84ab625f913 assets/products/10298/02.webp
+          1ac0e5df2e59b4358cc0d4f30ea15bd927790464 assets/products/11180/00-main.webp
+          e0419ff83b4149ca6c2d0c1cabb919a4c3ecff00 assets/products/11180/01.webp
+          56d28a9fdbdac485ff0382a1e1e1545a3c666cbd assets/products/11180/02.webp
+          cff449fe9d5d9a20ba7ec1b4f629fd4b46c0e5b1 assets/products/11183/00-main.webp
+          de07a7461ca77978988a648da649af97a4d31f99 assets/products/11183/01.webp
+          df059c07e73355d6390a0020346d462cca26a9aa assets/products/11186/00-main.webp
+          6ef8071681207ca7cfc220da81acf59de0f34ee0 assets/products/11186/01.webp
+          6550da1b97ad16ff11c9907357da1068cd095d4c assets/products/11219/00-main.webp
+          7f0a687765a508502d0c01791b96edc636b15a44 assets/products/11219/01.webp
+          fb27783c6cc4b0e098fa0bd704bd31dd538bb0c9 assets/products/11219/02.webp
+          86a3cabc5282b018b86188a5c3532ed36f573203 assets/products/12232/00-main.webp
+          1c2c691bfaca64a50b704c31254d164cbb826eff assets/products/12232/01.webp
+          633d43d20dcd128125905a45d95eb7e4be70eba6 assets/products/12232/02.webp
+          3fdb40da5192d2e99721e8b950b7695ce2ba8729 assets/products/13108/00-main.webp
+          743b214346e2ce8063d1935d91b83d127c78f0bb assets/products/13108/01.webp
+          e4bd4cb742d4315dedac7c7ebf3301f4fa6ef511 assets/products/13108/02.webp
+          80b8f6281efd41f4628008975cc65ea49c77a991 assets/products/13109/00-main.webp
+          0b6a3631aed4bc18f4724e8f43fbb7a7ec4be39a assets/products/13109/01.webp
+          e6b9d2abc5ce7da1c52507b3a5e26791d49c6d42 assets/products/13109/02.webp
+          EOF
+          while read -r sha path; do
+            if [[ -e "$path" ]]; then
+              test "$(git hash-object "$path")" = "$sha"
+              continue
+            fi
+            mkdir -p "$(dirname "$path")"
+            curl --fail --silent --show-error --retry 2 --max-time 30 "https://raw.githubusercontent.com/gkkm8bm7rn-eng/tetopt/e792894fad3342649d944ffcba11f87af2d16302/$path" -o "$RUNNER_TEMP/image.webp"
+            test "$(git hash-object "$RUNNER_TEMP/image.webp")" = "$sha"
+            cp "$RUNNER_TEMP/image.webp" "$path"
+            git add -- "$path"
+          done < "$RUNNER_TEMP/expected.tsv"
+          git diff --cached --name-only | sort > "$RUNNER_TEMP/staged"
+          awk '{print $2}' "$RUNNER_TEMP/expected.tsv" | sort > "$RUNNER_TEMP/expected"
+          test "$(wc -l < "$RUNNER_TEMP/staged")" -eq 22
+          cmp "$RUNNER_TEMP/staged" "$RUNNER_TEMP/expected"
+          node --check app.js
+          node scripts/check-new-arrivals.cjs
+      - name: Save exact media in audit branch only
+        run: |
+          git config user.name "catalog validation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage 22 exact existing designer images locally; no catalog changes"
+          git push origin HEAD:refs/heads/audit/private-december-import-2026-12-05
