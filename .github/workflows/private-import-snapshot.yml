@@ -1,0 +1,25 @@
+name: Private import source snapshot
+on:
+  push:
+    branches: ['audit/private-december-import-2026-12-05']
+    paths: ['.github/workflows/private-import-snapshot.yml']
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c5787744990d817007eb2b8eb9e733ab189d96b0
+      - name: Package exact source data without private supplier workbook
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          git archive HEAD data catalog.json app.js | tar -xf - -C "$RUNNER_TEMP/snapshot"
+          git ls-tree -r HEAD assets > "$RUNNER_TEMP/snapshot/asset-git-tree.tsv"
+          git rev-parse HEAD > "$RUNNER_TEMP/snapshot/source-commit.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: import-source-snapshot
+          path: ${{ runner.temp }}/snapshot/
+          retention-days: 1
