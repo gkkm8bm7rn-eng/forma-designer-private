@@ -1,0 +1,12 @@
+name: Designer candidate validation
+on:
+  push:
+    branches: ['audit/private-december-import-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check app.js && node scripts/check-new-arrivals.cjs
