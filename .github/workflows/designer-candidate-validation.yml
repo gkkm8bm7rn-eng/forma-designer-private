@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --check app.js && node scripts/check-new-arrivals.cjs
+      - run: node --check app.js && node scripts/check-new-arrivals.cjs && node scripts/check-shared-routing.cjs
