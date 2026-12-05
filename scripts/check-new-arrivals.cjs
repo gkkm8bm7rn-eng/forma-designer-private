@@ -14,3 +14,14 @@ const old={id:'old',_index:0,variants:[{sourceId:1}]},mixed={id:'mixed',_index:1
 assert.deepEqual([old,mixed,fresh].sort(order.featuredCompare).map(x=>x.id),['fresh','mixed','old']);
 assert.equal(order.arrivalPriority({variants:[{sourceId:60000,isNew:true,date:'2000-01-01'}]}).tier,2);
 console.log('PASS: real designer default ordering, mixed cards, persistent new flags; '+ranked.length+' visible cards');
+
+const priceStart=app.indexOf('function designerDisplayPrice('),priceEnd=app.indexOf('function normalizeCatalogProducts(',priceStart);
+assert(priceStart>=0&&priceEnd>priceStart);
+const price=new Function(app.slice(priceStart,priceEnd)+'\nreturn designerDisplayPrice;')();
+assert.equal(price({designerPrice:80,retailPrice:100,wholesalePrice:42}),80);
+assert.equal(price({designerPrice:null,retailPrice:0,wholesalePrice:42}),0);
+assert.equal(price({designerPrice:null,retailPrice:100,wholesalePrice:42}),0);
+assert.equal(price({designerPrice:120,retailPrice:100,wholesalePrice:42}),0);
+assert.equal(price({designerPrice:30,retailPrice:30}),30);
+assert(!app.includes(':variant.wholesalePrice')&&!app.includes(':price.wholesalePrice'),'No supplier wholesale fallback');
+console.log('PASS: designer display price uses only confirmed designer and retail values');
