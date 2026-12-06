@@ -1,11 +1,25 @@
 {
-  "epoch": "20261205-97b87afe8996c0bb",
+  "epoch": "20261205-97b87afe8996c0bb-five-photos-v1",
   "counts": {
-    "models": 663,
-    "variants": 1535,
-    "newExecutions": 96,
+    "models": 666,
+    "variants": 1538,
+    "newExecutions": 99,
     "newMedia": 531,
-    "visibleMedia": 7205
+    "visibleMedia": 7214
   },
-  "sourceArchiveRequiredForNextImport": true
+  "sourceArchiveRequiredForNextImport": true,
+  "commonEpoch": "20261205-97b87afe8996c0bb",
+  "photoBatch": {
+    "articles": [
+      "25764",
+      "25763",
+      "25768",
+      "25765",
+      "25796"
+    ],
+    "newModels": 3,
+    "newPhotos": 11,
+    "removedFromActiveGallery": 2,
+    "sourceTETOptCommit": "7fcd7a41f417ad9e7d30807c8eede31362a6f8af"
+  }
 }

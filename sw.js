@@ -1,170 +1,174 @@
 /* One immutable catalog snapshot and matching shell. Never mix revisions. */
-const SHELL_VERSION="20261205-common-be55119f019179d1";
+const SHELL_VERSION="20261205-common-be55119f019179d1-five-photos-v1";
 const RESOURCES=[
   {
-    "url": "index.html?release=20261205-common-be55119f019179d1",
+    "url": "index.html?release=20261205-common-be55119f019179d1-five-photos-v1",
     "key": "index.html",
-    "sha256": "41ad071532e1e7756467fa9a33dc3c6be525b98ded10f5f78282df3f41fd65c5"
+    "sha256": "793952953159aa8a7671f45913af0c976a4ac0f812e7c06d1b8ebc6b41aaa55d"
   },
   {
-    "url": "storefront.css?v=20261205-common-be55119f019179d1",
+    "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1",
     "sha256": "47467a2c580a6b5cd99e1073cc431cc25e6c153cfcb40fc973abc56b2f11af57"
   },
   {
-    "url": "media-policy.js?v=20261205-common-be55119f019179d1",
+    "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1",
     "sha256": "2011a7c048ea170fb4820f27695d238911097e90188fefa5d85b290d64bc3d65"
   },
   {
-    "url": "variants.js?v=20261205-common-be55119f019179d1",
+    "url": "variants.js?v=20261205-common-be55119f019179d1-five-photos-v1",
     "sha256": "a5add9d57adec6fac683618fb4358ff75114c27c87c0a6de7866a127acd42a77"
   },
   {
-    "url": "app.js?v=20261205-common-be55119f019179d1",
-    "sha256": "ec992deb82c0f1937c9f564b55f86ddba614a6c457484c0e6fc3f7a54ed91e18"
+    "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1",
+    "sha256": "36270919b53eb7b503c9e6065097bf0513efc2df99cc981d32c332e920a8e69b"
   },
   {
-    "url": "search-fallback.js?v=20261205-common-be55119f019179d1",
+    "url": "search-fallback.js?v=20261205-common-be55119f019179d1-five-photos-v1",
     "sha256": "4cc7168e260f63ebe0ecfa67ac2c16016bbb8049bb3c19d8d44b6db8a73f236e"
   },
   {
-    "url": "cart-feedback.js?v=20261205-common-be55119f019179d1",
+    "url": "cart-feedback.js?v=20261205-common-be55119f019179d1-five-photos-v1",
     "sha256": "94b2436fa53531cd59c01af9f99398c1e072fe1e10b51b3962fafab89cbf1d90"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/catalog-index.json",
-    "sha256": "ab3ac2644013130ae86d2072e16f8019f813d52d6a867c3454315ae855c779e4"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/catalog-index.json",
+    "sha256": "de6051c8e72a6bdc92410557364d961c616146b4af4d82b288a2dd793d12dc3b"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/catalog-routing.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/catalog-routing.json",
     "sha256": "fee78d11890615dd0d0af3e3573421322e3c86050869e80da5cc3972c1f7ba53"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/category-assignments.json",
-    "sha256": "659a95f210ab8b1bffe10f70e30cf260cbcdf0a3361ca4bf567f02dc21b524f6"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/category-assignments.json",
+    "sha256": "ca40f457f3e0b2d310f5c571fd627680d92ae4d7a63844c3c4a20f9d087d6d2f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/001.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/001.json",
     "sha256": "795c53e0b08b41dfbc383c04320bc36e2c909e024f6dfcc8ae36beda5bc0886d"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/002.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/002.json",
     "sha256": "b9416803c0b88e33f5fc35958dcb5cb57b618ce301916ec32555b8ac8f2a1d70"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/003.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/003.json",
     "sha256": "e5e8f38c624cb7244b5894663295b2df66a3711e0386a42d19db8534f1bb142f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/004.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/004.json",
     "sha256": "c58ff07760dfac4fe04768ff720c12ba886a30f740d5549ea2db27932b58fa75"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/005.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/005.json",
     "sha256": "222d33312b62f2f59857b83f923d95baf0c51b957e56341423115d1ebc71f583"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/006.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/006.json",
     "sha256": "cfe632051d919c332b82bba80fc6601922980a6cc6c9543dadad449664bde506"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/007.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/007.json",
     "sha256": "ab6e3405dd2eb74ca5322277bbf6f867f40c6af82af13a61a253092bb7fd6da7"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/008.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/008.json",
     "sha256": "81dfe639926c010140b34ab0efcbba6db382042b1c8751bac7dd1bf0edd2055f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/009.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/009.json",
     "sha256": "81dd53f08fa654245d733c363646389b1f8d824283d29d3a4eb35f87bc79f9f0"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/010.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/010.json",
     "sha256": "029631048f95912fea0371af1b51277393aebea2b1831f78047be785347bec12"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/011.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/011.json",
     "sha256": "d90370eef956c0c2a7f78925d2699b06c5c4da995033ecf235897e61a4b701a6"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/012.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/012.json",
     "sha256": "8453fe98bc237a768bbfb522a4ee1f18acaf28509626708911103dc5c15115b2"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/013.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/013.json",
     "sha256": "a91564ae43baf0312f691b781637b450307f4ca3d1106e6fada5d6d31e49b4ef"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/014.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/014.json",
     "sha256": "d252533260a3764a982343dc880702ff36fe0d269bba977c33fda628cd7a98be"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/015.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/015.json",
     "sha256": "4d6196333e65c724bd3676941d3cc196903a95e1c14b5d3e78f6a48abd9555e7"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/016.json",
-    "sha256": "37260a01629021555e3505e6ea9ad2c48fd9fa7e221120e7747b50afe193d545"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/016.json",
+    "sha256": "f4ba67dc0448e9af15a84fe0d520879d821c9daccd96ea98555213cc56443c97"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/017.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/017.json",
     "sha256": "cd4906cab4152c9f3363064c34b537a46e6b48e2dad3aad46a5752fe32d7b1af"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/018.json",
-    "sha256": "6b09d6323a18eb70cab70320ea011d545ff9f1c6816b7b72b100e36632d4c00f"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/018.json",
+    "sha256": "17aad9a9702b40ea039b59fee59fba7e77f60f28491e3607246f6aaa8f444312"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/019.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/019.json",
     "sha256": "309f6a940cadf2effc9394c6715d1830357694247219ef3362978aa4e2338241"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/020.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/020.json",
     "sha256": "0cf148bd9d18d9574aa042595fb2cab0e8b21e2eab09591cfbf9512ffe959784"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/021.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/021.json",
     "sha256": "1e5a65032520d4079eff9dbde63bf7ba5dbdd7a86ffccda2fdcc9573b16e4194"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/022.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/022.json",
     "sha256": "23a68f265699753918f9d48131c4b219c9ec0c7d57dbb12236c8e83828f0f861"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/023.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/023.json",
     "sha256": "e4fef83e9b5b6fe5efa6f89b5e21637eb1c062020cd5c7d0aa443186c52c253f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/024.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/024.json",
     "sha256": "f220673eadad524600853df99055fbbb6f6ec606698ef494ce9f501f537501b3"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/025.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/025.json",
     "sha256": "12fc87f955cf3f3924fb3313772177c69a98144ae92208f4f2987306d449e257"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/026.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/026.json",
     "sha256": "67f43ddb0ab96f1a48aa6632a3cd7aa021c43559452767ccfd15b5ab95c3f517"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/027.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/027.json",
     "sha256": "79134711cfb225e86fdadf98272bb2c53d1aacf04e6a6eb36780737e918faef7"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/028.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/028.json",
     "sha256": "46bb83e62781317b17546a18c97139dbcd014f2fc9587a37d9255e69c64b5bf9"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/029.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/029.json",
     "sha256": "fd9e646b8534dbc75d2e3788415050eaf8f08b6d9f621bf8ad2c1d52be3594c1"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/030.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/030.json",
     "sha256": "b05093c5c544e47f6ed87beaa8fe1b35366f710cc10945db078c5d86b18456d4"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb/details/031.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/031.json",
     "sha256": "6a0fc78eae2003874129cb01ba13dabd4cea22410f72891d3386eb8da236b4cf"
+  },
+  {
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1/details/032.json",
+    "sha256": "292b619259a004096b7eb77059a7545a71880701f74cda88338674c792ffb3b9"
   }
 ];
 const SCOPE=self.registration.scope;
