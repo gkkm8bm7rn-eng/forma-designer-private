@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import worker from './dist-worker.mjs';
+const request = (path,options) => worker.fetch(new Request('https://forma-preview.invalid'+path,options));
+let r=await request('/');
+assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
+let html=await r.text();
+assert.match(html,/Магазин для дизайнеров/);
+for (const name of ['app.js','storefront.css','variants.js','telegram-miniapp.css','telegram-miniapp.js']) assert(html.includes(name));
+assert(!html.includes('cloudflareinsights.com'));
+assert.equal((await request('/data/private.json')).status,404);
+assert.equal((await request('/repo/.git/config')).status,404);
+assert.equal((await request('/assets/%2e%2e/data/catalog-index.json')).status,404);
+assert.equal((await request('/',{method:'POST'})).status,405);
+assert.equal((await request('/telegram-miniapp.js')).status,200);
+assert.equal((await request('/robots.txt')).status,200);
+r=await request('/assets/ui/designer-six-products-og.png?secret=test');
+assert.equal(r.status,302);assert(!r.headers.get('location').includes('secret'));
+console.log('11 preview routing, headers and data minimization checks passed');

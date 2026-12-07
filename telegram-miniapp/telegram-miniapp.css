@@ -1,0 +1,44 @@
+/* Only the Telegram entry point loads this sheet. Keep the FORMA identity. */
+body.forma-miniapp {
+  --mini-top: max(env(safe-area-inset-top, 0px), var(--mini-tg-top, 0px));
+  --mini-bottom: max(env(safe-area-inset-bottom, 0px), var(--mini-tg-bottom, 0px));
+  padding-top: var(--mini-top);
+}
+.forma-miniapp .mini-intro {
+  padding: 18px 22px 4px;
+  max-width: 1340px;
+  margin: 0 auto;
+}
+.forma-miniapp .mini-intro h1 {
+  font: inherit;
+  font-size: clamp(24px, 5vw, 36px);
+  line-height: 1.12;
+  margin: 0;
+  color: #242328;
+}
+.forma-miniapp .mini-intro p {
+  margin: 7px 0 0;
+  color: #655E62;
+  font-size: 13px;
+}
+.forma-miniapp .checkout-actions a {
+  min-height: 44px;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.forma-miniapp .cart-footer { padding-bottom: max(14px, var(--mini-bottom)); }
+.forma-miniapp #delivery { padding-bottom: max(22px, var(--mini-bottom)); }
+@media (max-width: 600px) {
+  .forma-miniapp .mini-intro { padding: 12px 12px 2px; }
+  .forma-miniapp .catalog-section .section-heading { margin-top: 6px; }
+  .forma-miniapp .catalog-section .section-heading .eyebrow { display: none; }
+  .forma-miniapp .catalog-section .section-heading h2 { font-size: 19px; }
+  .forma-miniapp input[type="search"],
+  .forma-miniapp input[inputmode="numeric"] { font-size: 16px; }
+  .forma-miniapp .header-actions button,
+  .forma-miniapp .drawer .dialog-close,
+  .forma-miniapp .product-dialog .dialog-close { min-width: 44px; min-height: 44px; }
+  .forma-miniapp .drawer[open] { max-height: calc(100dvh - var(--mini-top)); }
+}
