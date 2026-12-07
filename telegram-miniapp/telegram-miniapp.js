@@ -10,39 +10,59 @@
   const checkout = byId('cartFooter');
   const cartCount = byId('cartCount');
 
-  // The storefront remains the single source of prices, cart and order text.
-  // The Telegram share composer never implies the message was sent to FORMA.
+  // Keep the published storefront's recipient and prepared text. A direct
+  // link opens a draft, whereas a share link asks the customer for a recipient.
   function adaptCheckout() {
-    if (!checkout) return;
-    const actions = checkout.querySelector('.checkout-actions');
-    if (!actions || actions.dataset.miniappCheckout) return;
-    actions.dataset.miniappCheckout = '1';
-    const telegram = actions.querySelector('a[href^="https://t.me/share/url?"]');
-    const whatsapp = actions.querySelector('a[href^="https://wa.me/?"]');
-    const email = actions.querySelector('a[href^="mailto:"]');
+    const actions = checkout?.querySelector('.checkout-actions');
+    if (!actions) return;
+    const anchors = [...actions.querySelectorAll('a')];
+    const byText = (pattern) => anchors.find(link => pattern.test(link.textContent));
+    const telegram = byText(/telegram/i);
+    const whatsapp = byText(/whatsapp/i);
+    const email = anchors.find(a=>a.getAttribute('href')?.startsWith('mailto:'));
+    const label=(node,text)=>{if(node.textContent!==text) node.textContent=text;};
     if (email) {
       email.className = 'primary-button';
-      email.textContent = 'Отправить заявку по e-mail';
-      actions.prepend(email);
+      label(email,'Отправить заявку по e-mail');
+      if (actions.firstElementChild !== email) actions.prepend(email);
     }
     if (telegram) {
-      telegram.textContent = 'Поделиться заказом в Telegram';
-      if (isTelegram && typeof webApp.openTelegramLink === 'function') {
-        telegram.addEventListener('click', (event) => {
-          try { webApp.openTelegramLink(telegram.href); event.preventDefault(); } catch {}
-        });
-      }
+      const href=telegram.getAttribute('href') || '';
+      label(telegram, /^tg:\/\/resolve\?|^https:\/\/t\.me\/\+/i.test(href) ?
+        'Открыть заявку в Telegram' : 'Поделиться заказом в Telegram');
     }
     if (whatsapp) {
       whatsapp.className = 'messenger-button';
-      whatsapp.textContent = 'Поделиться заказом в WhatsApp';
+      label(whatsapp, /^https:\/\/wa\.me\/\d+\?/i.test(whatsapp.getAttribute('href') || '') ?
+        'Открыть заявку в WhatsApp' : 'Поделиться заказом в WhatsApp');
     }
     const note = checkout.querySelector('.availability-note');
-    if (note) note.textContent = 'Это заявка без оплаты. Наличие и срок отгрузки подтвердит менеджер после получения.';
+    if (note) label(note,'Это заявка без оплаты. Наличие и срок отгрузки подтвердит менеджер после получения.');
   }
-  if (checkout) new MutationObserver(adaptCheckout).observe(checkout, { childList: true });
+  if (checkout) new MutationObserver(adaptCheckout).observe(checkout, { childList:true, subtree:true, attributes:true, attributeFilter:['href'] });
   adaptCheckout();
   if (!isTelegram) return;
+  document.addEventListener('click',(event)=>{
+    const anchor=event.target instanceof Element && event.target.closest('#cartFooter a');
+    if (!anchor || typeof webApp.openTelegramLink !== 'function') return;
+    const raw=anchor.getAttribute('href') || '';
+    try {
+      let target = null;
+      if (raw.startsWith('tg://resolve?')) {
+        const link=new URL(raw);
+        const phone=link.searchParams.get('phone') || '';
+        if (/^\d{10,15}$/.test(phone)) {
+          target=new URL('https://t.me/+'+phone);
+          target.searchParams.set('text',link.searchParams.get('text') || '');
+        }
+      } else if (raw.startsWith('https://t.me/share/url?')) target=new URL(raw);
+      if (target) {
+        webApp.openTelegramLink(target.href);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    } catch { /* Let the existing storefront action remain available. */ }
+  },true);
   root.dataset.telegramMiniapp = 'true';
 
   function updateInsets() {

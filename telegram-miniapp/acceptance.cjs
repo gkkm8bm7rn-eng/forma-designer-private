@@ -13,8 +13,15 @@ const normalize = (s) => String(s).replace(/[^0-9]/g, '');
     const {products} = await dataResponse.json();
     const real = products.flatMap(p => p.variants).find(v => String(v.article)==='25271');
     assert(real && real.designerPrice > 0);
-    for (const inTelegram of [false,true]) {
+    for (const inTelegram of (process.env.ONLY_TG ? [true] : [false,true])) {
       const page = await b.newPage({ ...devices['iPhone 13'], defaultTimeout:15000 });
+      // The packaged test browser does not inherit the shell's internet proxy.
+      // Route only the public catalog origin to the verbatim upstream response.
+      if(process.env.CATALOG_TEST_PROXY==='1') await page.route(upstream+'**',async(route)=>{
+        const u=new URL(route.request().url()); const upstreamResult=await fetch(u,{redirect:'follow'});
+        await route.fulfill({status:upstreamResult.status,body:Buffer.from(await upstreamResult.arrayBuffer()),
+          headers:{'content-type':upstreamResult.headers.get('content-type')||'application/octet-stream','access-control-allow-origin':'*'}});
+      });
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       if(inTelegram) await page.route('https://telegram.org/js/telegram-web-app.js', r=>r.fulfill({
@@ -62,8 +69,13 @@ const normalize = (s) => String(s).replace(/[^0-9]/g, '');
       const body=new URL(href).searchParams.get('body');
       assert.match(body,/25271/); assert.match(body,/2 шт\./);
       if(inTelegram) {
-        await page.getByText('Поделиться заказом в Telegram',{exact:true}).click();
-        assert.match(await page.evaluate(()=>tgTest.shared),/^https:\/\/t\.me\/share\/url\?/);
+        const sharing=page.locator('#cartFooter a[data-direct-channel="telegram"]');
+        assert.equal(await sharing.textContent({timeout:3000}),'Открыть заявку в Telegram');
+        await sharing.click();
+        const opened = new URL(await page.evaluate(()=>tgTest.shared));
+        assert.equal(opened.hostname,'t.me');
+        assert.match(opened.pathname,/^\/\+\d{10,15}$/);
+        assert.match(opened.searchParams.get('text'),/25271/);
         await page.evaluate(()=>tgTest.pressBack());
       } else await page.locator('[data-close-cart]').click();
       await page.locator('#cartDialog[open]').waitFor({state:'hidden'});
