@@ -41,7 +41,7 @@ const normalize = (s) => String(s).replace(/[^0-9]/g, '');
       await card.locator('[data-open]').first().click();
       await page.locator('#productDialog[open] [data-detail-id]').waitFor();
       assert.match(await page.locator('#productDetail').innerText(),/25271/);
-      await page.waitForFunction(()=>{const i=document.querySelector('#productDetail img');return i?.complete&&i.naturalWidth>0;});
+      await page.waitForFunction(()=>{const i=document.querySelector('#galleryMain');return i?.complete&&i.naturalWidth>0;},null,{timeout:12000}).catch(async e=>{console.error(await page.locator('#productDetail img').evaluateAll(imgs=>imgs.slice(0,3).map(i=>({src:i.getAttribute('src'),complete:i.complete,naturalWidth:i.naturalWidth}))));throw e;});
       if(inTelegram) {
         assert(await page.evaluate(()=>tgTest.backVisible));
         await page.evaluate(()=>tgTest.pressBack());

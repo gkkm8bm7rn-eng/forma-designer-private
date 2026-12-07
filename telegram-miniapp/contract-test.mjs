@@ -14,5 +14,5 @@ assert.equal((await request('/',{method:'POST'})).status,405);
 assert.equal((await request('/telegram-miniapp.js')).status,200);
 assert.equal((await request('/robots.txt')).status,200);
 r=await request('/assets/ui/designer-six-products-og.png?secret=test');
-assert.equal(r.status,302);assert(!r.headers.get('location').includes('secret'));
+assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^image\//);
 console.log('11 preview routing, headers and data minimization checks passed');

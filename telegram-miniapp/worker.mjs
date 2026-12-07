@@ -29,15 +29,9 @@ export default {
     }
     const root = path === '' || path === 'telegram.html';
     if (!root && !SCRIPTS.has(path) && !dataPath.test(path) && !assetPath.test(path)) return response('Not found', 404);
-    if (assetPath.test(path)) {
-      const destination = new URL(path, UPSTREAM);
-      if (!destination.href.startsWith(UPSTREAM.href + 'assets/')) return response('Not found', 404);
-      // Keep catalog pictures on the already-published host.
-      return response(null, 302, {location: destination.href, 'cache-control':'public, max-age=3600'});
-    }
     try {
       const target = new URL(root ? 'index.html' : path, UPSTREAM);
-      if (!target.href.startsWith(UPSTREAM.href)) return response('Not found', 404);
+      if (!target.href.startsWith(UPSTREAM.href) || (assetPath.test(path) && !target.href.startsWith(UPSTREAM.href + 'assets/'))) return response('Not found', 404);
       // Release and module paths supply their own version; preserve only these cache keys.
       for (const key of ['v','rev','catalog']) {
         const val=url.searchParams.get(key);
@@ -51,7 +45,7 @@ export default {
       });
       return response(upstream.body,200,{
         'content-type':upstream.headers.get('content-type') || 'application/octet-stream',
-        'cache-control':dataPath.test(path)?'public, max-age=300':'public, max-age=120'
+        'cache-control':assetPath.test(path)?'public, max-age=3600':dataPath.test(path)?'public, max-age=300':'public, max-age=120'
       });
     } catch (e) {
       return response('Каталог FORMA временно недоступен. Попробуйте ещё раз позже.',502,{'content-type':'text/plain; charset=utf-8'});
