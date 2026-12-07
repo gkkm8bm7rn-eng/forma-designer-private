@@ -1,11 +1,11 @@
 {
-  "epoch": "20261205-97b87afe8996c0bb-five-photos-v1",
+  "epoch": "20261205-97b87afe8996c0bb-five-photos-v1-1207",
   "counts": {
-    "models": 666,
-    "variants": 1538,
-    "newExecutions": 99,
+    "models": 669,
+    "variants": 1541,
+    "newExecutions": 102,
     "newMedia": 531,
-    "visibleMedia": 7214
+    "visibleMedia": 7220
   },
   "sourceArchiveRequiredForNextImport": true,
   "commonEpoch": "20261205-97b87afe8996c0bb",
@@ -21,5 +21,18 @@
     "newPhotos": 11,
     "removedFromActiveGallery": 2,
     "sourceTETOptCommit": "7fcd7a41f417ad9e7d30807c8eede31362a6f8af"
+  },
+  "photoBatch1207": {
+    "articles": [
+      "25799",
+      "25761",
+      "25792"
+    ],
+    "newModels": 3,
+    "newPhotos": 6,
+    "updatedSpecs": [
+      "25796"
+    ],
+    "sourcePriceDocument": "Новинки на форму (07.12.2026)"
   }
 }
