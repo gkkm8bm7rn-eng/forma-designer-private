@@ -18,12 +18,12 @@ html body .site-header .journal-entry:focus-visible{outline:2px solid #713322;ou
   }
   html body .site-header .delivery-payment-icon{width:16px!important;height:16px!important}
 }
-@media(min-width:360px) and (max-width:389px){
+@media(min-width:360px) and (max-width:414px){
   html body .site-header .journal-entry{font-size:11px;padding-inline:5px}
   html body .site-header .delivery-payment-button{width:64px!important;min-width:64px!important;grid-template-columns:16px auto 16px!important;gap:3px!important;padding-inline:5px!important}
   html body .site-header .delivery-payment-icon{width:16px!important;height:16px!important}
 }
-@media(min-width:360px) and (max-width:374px){
+@media(min-width:360px) and (max-width:394px){
   html body .site-header .delivery-payment-button{width:55px!important;min-width:55px!important}
 }
 @media(min-width:431px) and (max-width:520px){
