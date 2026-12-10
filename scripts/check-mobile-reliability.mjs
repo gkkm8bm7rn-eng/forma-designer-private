@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +35,18 @@ assert.ok(!sw.includes("'./data/catalog-index.json',"),'Catalog data should not 
 const manifest=JSON.parse(sw.match(/const RESOURCES=(\[[\s\S]*?\]);/)?.[1]??'null');
 assert.ok(Array.isArray(manifest),'Service Worker release manifest missing');
 const resources=new Set(manifest.map(entry=>entry.url));
+assert.equal(resources.size,manifest.length,'Duplicate Service Worker manifest entry');
+for(const {url,sha256} of manifest){
+  const filename=url.split('?')[0];
+  assert.match(filename,/^(?:[\w.-]+\/)*[\w.-]+$/,'Manifest paths must be local');
+  assert.ok(!filename.split('/').some(part=>part==='.'||part==='..'),'Manifest path cannot leave the storefront');
+  const actual=createHash('sha256').update(readFileSync(join(root,filename))).digest('hex');
+  assert.equal(actual,sha256,'Manifest checksum mismatch: '+filename);
+}
+if(index.includes('class="journal-entry"')){
+  assert.ok(index.includes('journal/header.css?v='+version),'Journal header version mismatch');
+  assert.ok(resources.has('journal/header.css?v='+version),'Journal header must be cached with its matching shell');
+}
 for(const name of ['catalog-index.json','catalog-routing.json','category-assignments.json']){
   assert.ok(resources.has(release+name),'Service Worker release mismatch: '+name);
   assert.ok(existsSync(join(root,release,name)),name+' missing from active release');
