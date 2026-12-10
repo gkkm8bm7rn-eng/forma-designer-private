@@ -1,0 +1,25 @@
+html body .site-header .journal-entry {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:auto;height:44px;padding:0 12px;border:1px solid #d0c8bd;border-radius:5px;
+  color:#49372e;background:#f8f5ef;text-decoration:none;white-space:nowrap;
+  font:500 14px/1 system-ui,sans-serif;
+}
+html body .site-header .journal-entry:hover{background:#eee7dd}
+html body .site-header .journal-entry:focus-visible{outline:2px solid #713322;outline-offset:2px}
+@media(max-width:640px){html body .site-header .journal-entry{height:42px;padding:0 7px;font-size:12px}}
+@media(max-width:350px){html body .site-header .journal-entry{height:36px;padding:0 5px;font-size:11px}}
+/* Fit the fifth control on the narrowest phones without adding a row. */
+@media(max-width:359px){
+  html body .site-header .question-button,
+  html body .site-header .favorites-button,
+  html body .site-header .cart-button{width:34px!important;min-width:34px!important}
+  html body .site-header .delivery-payment-button{
+    width:60px!important;min-width:60px!important;grid-template-columns:16px auto 16px!important;gap:3px!important;padding-inline:5px!important
+  }
+  html body .site-header .delivery-payment-icon{width:16px!important;height:16px!important}
+}
+@media(min-width:360px) and (max-width:389px){
+  html body .site-header .journal-entry{font-size:11px;padding-inline:5px}
+  html body .site-header .delivery-payment-button{width:64px!important;min-width:64px!important;grid-template-columns:16px auto 16px!important;gap:3px!important;padding-inline:5px!important}
+  html body .site-header .delivery-payment-icon{width:16px!important;height:16px!important}
+}
