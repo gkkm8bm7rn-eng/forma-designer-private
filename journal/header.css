@@ -17,6 +17,8 @@ html body .site-header .journal-entry:focus-visible{outline:2px solid #713322;ou
     width:60px!important;min-width:60px!important;grid-template-columns:16px auto 16px!important;gap:3px!important;padding-inline:5px!important
   }
   html body .site-header .delivery-payment-icon{width:16px!important;height:16px!important}
+  /* Keep the item-count bubbles inside the viewport, including at 320px. */
+  html body .site-header .action-count{right:1px!important}
 }
 @media(min-width:360px) and (max-width:414px){
   html body .site-header .journal-entry{font-size:11px;padding-inline:5px}
