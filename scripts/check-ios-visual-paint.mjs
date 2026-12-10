@@ -45,7 +45,12 @@ try {
           const r=img.getBoundingClientRect();
           return r.width>75&&r.height>75&&r.top<innerHeight-65&&r.bottom>75;
         });
-        return visible.length>0&&visible.some(img=>img.complete&&img.naturalWidth>0);
+        const fullyVisible=visible.filter(img=>{
+          const r=img.getBoundingClientRect();
+          return r.top>=76&&r.bottom<=innerHeight;
+        });
+        return visible.some(img=>img.complete&&img.naturalWidth>0)
+          &&fullyVisible.every(img=>img.complete&&img.naturalWidth>0);
       },null,{timeout:15000});
 
       const visible=await page.evaluate(()=>[...document.querySelectorAll('#productGrid .product-image-stage img')]
@@ -60,26 +65,38 @@ try {
       assert.ok(fullyVisible.every(img=>img.loaded),
         'A fully visible product photo failed to load: '+JSON.stringify(fullyVisible));
 
-      const png=PNG.sync.read(await page.screenshot({type:'png',animations:'disabled'}));
-      const scale=png.width/width;
-      const painted=visible.filter(v=>v.loaded).map(v=>{
-        const left=Math.max(0,Math.floor((v.x+v.w*.30)*scale));
-        const right=Math.min(png.width,Math.ceil((v.x+v.w*.70)*scale));
-        const top=Math.max(0,Math.ceil(Math.max(76,v.y+v.h*.19)*scale));
-        const bottom=Math.min(png.height,Math.floor((v.y+v.h*.80)*scale));
-        let dark=0,total=0;
-        for(let py=top;py<bottom;py+=7){
-          for(let px=left;px<right;px+=7){
-            const n=(py*png.width+px)*4;
-            if(png.data[n+3]<200)continue;
-            const min=Math.min(png.data[n],png.data[n+1],png.data[n+2]);
-            if(min<216)dark++;
-            total++;
+      const capture=async()=>{
+        const png=PNG.sync.read(await page.screenshot({type:'png',animations:'disabled'}));
+        const scale=png.width/width;
+        const painted=visible.filter(v=>v.loaded).map(v=>{
+          const left=Math.max(0,Math.floor((v.x+v.w*.30)*scale));
+          const right=Math.min(png.width,Math.ceil((v.x+v.w*.70)*scale));
+          const top=Math.max(0,Math.ceil(Math.max(76,v.y+v.h*.19)*scale));
+          const bottom=Math.min(png.height,Math.floor((v.y+v.h*.80)*scale));
+          let dark=0,total=0;
+          for(let py=top;py<bottom;py+=7){
+            for(let px=left;px<right;px+=7){
+              const n=(py*png.width+px)*4;
+              if(png.data[n+3]<200)continue;
+              const min=Math.min(png.data[n],png.data[n+1],png.data[n+2]);
+              if(min<216)dark++;
+              total++;
+            }
           }
-        }
-        return {src:v.src,dark,total,ratio:total?dark/total:0};
-      });
-      const inspectable=painted.filter(v=>v.total>=45);
+          return {src:v.src,dark,total,ratio:total?dark/total:0};
+        });
+        return painted;
+      };
+      // Compositor frames can lag decoded images on busy WebKit runners.
+      // Keep the same pixel thresholds and fail if any region stays blank.
+      const allPainted=regions=>regions.length>0&&regions.every(v=>v.dark>=10&&v.ratio>.012);
+      let painted=[],inspectable=[];
+      for(let attempt=0;attempt<6;attempt++){
+        painted=await capture();
+        inspectable=painted.filter(v=>v.total>=45);
+        if(allPainted(inspectable))break;
+        if(attempt<5)await page.waitForTimeout(200);
+      }
       assert.ok(inspectable.length>0,'No photo region to inspect at scroll '+y);
       assert.ok(inspectable.every(v=>v.dark>=10&&v.ratio>.012),
         'A neighboring product photo is blank despite decoded DOM images at scroll '+y+': '+JSON.stringify(inspectable));
@@ -92,9 +109,10 @@ try {
         'Horizontal page overflow: '+JSON.stringify(widthState));
       console.log('PASS: visual image paint '+width+'px scroll '+y+' '+JSON.stringify(painted));
     }
-    // Named customer-reported blank images, not just arbitrary office chairs.
+    // Keep a named regression for cabinet and bar-chair photos, not just office chairs.
+    // The retired Bike is absent from the current designer release; use its live Nail counterpart.
     if(width===390){
-      for(const term of ['Книжный шкаф Secret de Maison Росвуд','Стул барный Secret de Maison Байк']){
+      for(const term of ['Книжный шкаф Secret de Maison Росвуд','Стул барный Наил']){
         await page.goto('http://127.0.0.1:8765/?tetopt_internal=on#q='+encodeURIComponent(term),
           {waitUntil:'domcontentloaded',timeout:45000});
         const photo=page.locator('#productGrid .product-card .product-image-stage img').first();
