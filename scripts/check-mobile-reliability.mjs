@@ -20,16 +20,30 @@ for (const path of ['storefront.css','media-policy.js','variants.js','app.js','s
 assert.match(app,/ASSET_BASE=new URL\('\.\/',document\.baseURI\)\.href/);
 assert.ok(sw.includes("new URL('assets/',SCOPE).pathname"));
 assert.match(cart,/new URL\('assets\/'.*document\.baseURI/);
-assert.match(media,/forma-designer-private\/main\/data\/details\//);
-assert.doesNotMatch(media,/raw\.githubusercontent\.com\/gkkm8bm7rn-eng\/tetopt\/main\/data\/details\//);
+// Runtime uses the immutable release on this storefront, never a remote shard.
+const release=app.match(/\bDATA_BASE\s*=\s*['"]\.\/(data\/releases\/[\w-]+\/)['"]/)?.[1];
+assert.ok(release,'Catalog must use a versioned local release');
+assert.match(app,/fetch\(DATA_BASE\+'catalog-index\.json'/);
+assert.match(app,/fetch\(DATA_BASE\+p\.detailShard/);
+assert.match(sw,/new URL\('data\/releases\/',SCOPE\)/);
+for(const source of [app,media])assert.doesNotMatch(source,/raw\.githubusercontent\.com\/gkkm8bm7rn-eng\/(?:tetopt|forma-designer-private)\/[^\s'"]+\/data\/(?:releases|details)\//);
 assert.match(app,/list\.map\(\(product,index\)=>cardTemplate\(product,index\)\)/);
 assert.match(variants,/firstScreenImage\?'eager':'lazy'/);
 assert.ok(!sw.includes("'./data/catalog-index.json',"),'Catalog data should not be installed as shell assets');
 
-const catalog=JSON.parse(read('data/catalog-index.json'));
+const manifest=JSON.parse(sw.match(/const RESOURCES=(\[[\s\S]*?\]);/)?.[1]??'null');
+assert.ok(Array.isArray(manifest),'Service Worker release manifest missing');
+const resources=new Set(manifest.map(entry=>entry.url));
+for(const name of ['catalog-index.json','catalog-routing.json','category-assignments.json']){
+  assert.ok(resources.has(release+name),'Service Worker release mismatch: '+name);
+  assert.ok(existsSync(join(root,release,name)),name+' missing from active release');
+}
+const catalog=JSON.parse(read(release+'catalog-index.json'));
 assert.ok(catalog.products.length>500,'Catalog unexpectedly small');
 for(const p of catalog.products.slice(0,12)){
-  assert.ok(existsSync(join(root,'data',p.detailShard)),p.id+' detail shard missing');
+  assert.match(p.detailShard,/^details\/[\w-]+\.json$/,p.id+' has an invalid detail path');
+  assert.ok(resources.has(release+p.detailShard),p.id+' detail shard is absent from the Service Worker release');
+  assert.ok(existsSync(join(root,release,p.detailShard)),p.id+' detail shard missing');
   const image=p.variants[0]?.primaryImage;
   if(image?.startsWith('assets/'))assert.ok(existsSync(join(root,image)),p.id+' primary photo missing');
 }
