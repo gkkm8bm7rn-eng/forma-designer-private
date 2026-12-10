@@ -12,7 +12,7 @@ const RESOURCES=[
   },
   {
     "url": "journal/header.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01",
-    "sha256": "9f924ee17c120d95203dc6cbfeac886c3a6a468d300ab0af3a842db6e39bc61b"
+    "sha256": "2f01642b0e439e550fa2d06caf0a41853e09f62c19781371977af7ebf77e55bb"
   },
   {
     "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01",
