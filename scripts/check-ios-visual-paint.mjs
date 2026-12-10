@@ -92,9 +92,10 @@ try {
         'Horizontal page overflow: '+JSON.stringify(widthState));
       console.log('PASS: visual image paint '+width+'px scroll '+y+' '+JSON.stringify(painted));
     }
-    // Named customer-reported blank images, not just arbitrary office chairs.
+    // Keep a named regression for cabinet and bar-chair photos, not just office chairs.
+    // The retired Bike is absent from the current designer release; use its live Nail counterpart.
     if(width===390){
-      for(const term of ['Книжный шкаф Secret de Maison Росвуд','Стул барный Secret de Maison Байк']){
+      for(const term of ['Книжный шкаф Secret de Maison Росвуд','Стул барный Наил']){
         await page.goto('http://127.0.0.1:8765/?tetopt_internal=on#q='+encodeURIComponent(term),
           {waitUntil:'domcontentloaded',timeout:45000});
         const photo=page.locator('#productGrid .product-card .product-image-stage img').first();
