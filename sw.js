@@ -1,10 +1,10 @@
 /* One immutable catalog snapshot and matching shell. Never mix revisions. */
-const SHELL_VERSION="20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214";
+const SHELL_VERSION="20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214";
 const RESOURCES=[
   {
-    "url": "index.html?release=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214",
+    "url": "index.html?release=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214",
     "key": "index.html",
-    "sha256": "96daa395f4e3465afa4430e74e80de1d545c275b236c6cf677c27412320693e8"
+    "sha256": "dede62777e1183020a5a079f7d0857bc74a1568317d42eda2587c3f2e3972b25"
   },
   {
     "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214",
@@ -23,8 +23,8 @@ const RESOURCES=[
     "sha256": "84a75b277262912fb2a21199696a885801ca58e797fcd4b4ade47ab3a081df75"
   },
   {
-    "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214",
-    "sha256": "ad6a9b7a8476b14bea8a319dc0f75b22f5f4fd5f25b72d92bfc1c9308277850e"
+    "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214",
+    "sha256": "71cd7c1489c11d928e012be0dda840059ff796e160146c9566ce7aa0d311441d"
   },
   {
     "url": "search-fallback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214",
@@ -35,147 +35,147 @@ const RESOURCES=[
     "sha256": "94b2436fa53531cd59c01af9f99398c1e072fe1e10b51b3962fafab89cbf1d90"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/catalog-index.json",
-    "sha256": "aa3c6b5a8c3833497654322aa15f83900e6080f2ea55ea7b9791f24b0c6257de"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/catalog-index.json",
+    "sha256": "e7656a2db609348c1f18dc93779366a149d22687b72e05e669941fbcf788baa8"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/catalog-routing.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/catalog-routing.json",
     "sha256": "fee78d11890615dd0d0af3e3573421322e3c86050869e80da5cc3972c1f7ba53"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/category-assignments.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/category-assignments.json",
     "sha256": "0b528c36071545d0c55ce71167c4290649a1f4639a53a5a803628c737d86f8d3"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/001.json",
-    "sha256": "795c53e0b08b41dfbc383c04320bc36e2c909e024f6dfcc8ae36beda5bc0886d"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/001.json",
+    "sha256": "c9e903454b5a90faa5ace511d7423f359192817fbabb21051406ab98e56c9943"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/002.json",
-    "sha256": "b9416803c0b88e33f5fc35958dcb5cb57b618ce301916ec32555b8ac8f2a1d70"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/002.json",
+    "sha256": "7eb24e892a3afd49e9f9edff82d3fb2359625369d70c9ec95ba8cdc6a2b797ed"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/003.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/003.json",
     "sha256": "e5e8f38c624cb7244b5894663295b2df66a3711e0386a42d19db8534f1bb142f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/004.json",
-    "sha256": "c58ff07760dfac4fe04768ff720c12ba886a30f740d5549ea2db27932b58fa75"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/004.json",
+    "sha256": "b07d3bdba2a68eecd6e6622103fe64b97a29c17d30fc81e7c92141a07fe56ef9"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/005.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/005.json",
     "sha256": "222d33312b62f2f59857b83f923d95baf0c51b957e56341423115d1ebc71f583"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/006.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/006.json",
     "sha256": "cfe632051d919c332b82bba80fc6601922980a6cc6c9543dadad449664bde506"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/007.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/007.json",
     "sha256": "ab6e3405dd2eb74ca5322277bbf6f867f40c6af82af13a61a253092bb7fd6da7"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/008.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/008.json",
     "sha256": "81dfe639926c010140b34ab0efcbba6db382042b1c8751bac7dd1bf0edd2055f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/009.json",
-    "sha256": "81dd53f08fa654245d733c363646389b1f8d824283d29d3a4eb35f87bc79f9f0"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/009.json",
+    "sha256": "f20ace982971f083d26795e013876c9c80fff1e9aab3b337b9336ae29fc2544e"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/010.json",
-    "sha256": "029631048f95912fea0371af1b51277393aebea2b1831f78047be785347bec12"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/010.json",
+    "sha256": "b27f52f3cb7964ca4611c33b004c7c3bc9684b6f36491cc12c05f222da170e47"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/011.json",
-    "sha256": "d90370eef956c0c2a7f78925d2699b06c5c4da995033ecf235897e61a4b701a6"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/011.json",
+    "sha256": "3774f69e66709b47bd79384abfc16f69356ad0ce3f27d459d8a665f3c4a315fa"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/012.json",
-    "sha256": "8453fe98bc237a768bbfb522a4ee1f18acaf28509626708911103dc5c15115b2"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/012.json",
+    "sha256": "a86938fd765334b4b6a772c871dc84589de59063b0df3c6309afc81c9daf1423"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/013.json",
-    "sha256": "a91564ae43baf0312f691b781637b450307f4ca3d1106e6fada5d6d31e49b4ef"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/013.json",
+    "sha256": "aa43b4e517147316d8628dae72061ac7394c852737a158b8b2740c7d260f9f2f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/014.json",
-    "sha256": "d252533260a3764a982343dc880702ff36fe0d269bba977c33fda628cd7a98be"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/014.json",
+    "sha256": "a7ada644cb72bb9babc78d48f7a3f8c7d174f7b7613dd2d8bcd748afa8f0dff0"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/015.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/015.json",
     "sha256": "1286b7633510982248beebeaf60b6bb83f381b7a0a2c8fed735b3207662d3521"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/016.json",
-    "sha256": "f4ba67dc0448e9af15a84fe0d520879d821c9daccd96ea98555213cc56443c97"
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/016.json",
+    "sha256": "a8047118f9993296c4a078a3fd486f414024ecf11b44dc963961f3516076e742"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/017.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/017.json",
     "sha256": "4fdc8c090925c5d8ad1ca31790368ecbb7b294af33f28bb709855a3f6198ffda"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/018.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/018.json",
     "sha256": "17aad9a9702b40ea039b59fee59fba7e77f60f28491e3607246f6aaa8f444312"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/019.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/019.json",
     "sha256": "309f6a940cadf2effc9394c6715d1830357694247219ef3362978aa4e2338241"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/020.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/020.json",
     "sha256": "543f77274c3541ad69d1dbcf79c2b9a764d768b6987e936f87e15e644dd626eb"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/021.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/021.json",
     "sha256": "1e5a65032520d4079eff9dbde63bf7ba5dbdd7a86ffccda2fdcc9573b16e4194"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/022.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/022.json",
     "sha256": "23a68f265699753918f9d48131c4b219c9ec0c7d57dbb12236c8e83828f0f861"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/023.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/023.json",
     "sha256": "e4fef83e9b5b6fe5efa6f89b5e21637eb1c062020cd5c7d0aa443186c52c253f"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/024.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/024.json",
     "sha256": "f220673eadad524600853df99055fbbb6f6ec606698ef494ce9f501f537501b3"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/025.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/025.json",
     "sha256": "12fc87f955cf3f3924fb3313772177c69a98144ae92208f4f2987306d449e257"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/026.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/026.json",
     "sha256": "67f43ddb0ab96f1a48aa6632a3cd7aa021c43559452767ccfd15b5ab95c3f517"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/027.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/027.json",
     "sha256": "79134711cfb225e86fdadf98272bb2c53d1aacf04e6a6eb36780737e918faef7"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/028.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/028.json",
     "sha256": "46bb83e62781317b17546a18c97139dbcd014f2fc9587a37d9255e69c64b5bf9"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/029.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/029.json",
     "sha256": "fd9e646b8534dbc75d2e3788415050eaf8f08b6d9f621bf8ad2c1d52be3594c1"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/030.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/030.json",
     "sha256": "b05093c5c544e47f6ed87beaa8fe1b35366f710cc10945db078c5d86b18456d4"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/031.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/031.json",
     "sha256": "6a0fc78eae2003874129cb01ba13dabd4cea22410f72891d3386eb8da236b4cf"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/032.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/032.json",
     "sha256": "9646ae82fa89953e70608cfcc0a7b7d26c29165e12b724ed5dc3b786f70c0413"
   },
   {
-    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148/details/033.json",
+    "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/details/033.json",
     "sha256": "7969f46dbd942771daee74e97648bcf10578bbc804aad9a3e5d2338400282e06"
   }
 ];
