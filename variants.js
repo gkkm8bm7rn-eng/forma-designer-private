@@ -169,12 +169,22 @@ function priceTemplate(variant,detail=false){
   return`<span class="price-stack ${detail?'detail-prices':''}"><span class="price-kind">Цена для дизайнера</span><strong class="${detail?'detail-price':'product-price'}">${money(variant.wholesalePrice)}</strong>${retail}</span>`;
 }
 
+// The index already carries the same SKU specs as the detailed product card.
+function cardSpecsTemplate(variant){
+  const chunks=String(variant.specs||'').trim().split(/,(?!\d)(?:\s*)|,\s+(?=\d)/u).map(s=>s.trim()).filter(Boolean);
+  if(!chunks.length)return variant.label?`<p class="product-meta card-specs">${escapeHtml(variant.label)}</p>`:'';
+  const dim=/^(?:(?:[шгвд]|[ø⌀]|диаметр)\s*[:=]?\s*)?\d[\d.,\s+xх×–—−./шгвдø⌀-]*\s*(?:см|мм)(?:\s*\/.*)?$/iu;
+  const i=chunks.findIndex(s=>dim.test(s));
+  const size=i<0?'':chunks.splice(i,1)[0].replace(/\s*(см|мм)(?=$|[\s/])/giu,' $1');
+  return `<p class="product-meta card-specs">${size?`<span class="card-dimensions">${escapeHtml(size)}</span>`:''}${chunks.length?`<span>${escapeHtml(chunks.join(' · '))}</span>`:''}</p>`;
+}
+
 function cardTemplate(product,priorityIndex=Infinity){
   let variant=currentVariant(product,product._selected);
   product._selected=variant.sourceId;
   const mobileWebKitSafe=window.matchMedia('(max-width:640px)').matches;
   const selectors=variantChoices(product,variant),sleepSize=sleepingSize(product,variant),firstScreenImage=priorityIndex<(mobileWebKitSafe?2:4);
-  return`<article class="product-card"><div class="product-visual" data-card-gallery="${escapeAttr(product.id)}" data-photo-index="0"><div class="product-image-stage" data-open="${escapeAttr(product.id)}" tabindex="0" role="button"><img src="${escapeAttr(imageUrl(variant.primaryImage))}" alt="${escapeAttr(productTitle(product,variant))}" loading="${mobileWebKitSafe?'eager':firstScreenImage?'eager':'lazy'}" fetchpriority="${firstScreenImage?'high':mobileWebKitSafe?'auto':'low'}" decoding="sync"></div><div class="product-visual-controls"><div class="card-photo-pager"><button class="card-photo-nav previous" data-card-photo="-1" aria-label="Предыдущее фото">‹</button><button class="card-photo-nav next" data-card-photo="1" aria-label="Следующее фото">›</button></div><button class="favorite ${state.favorites.includes(product.id)?'active':''}" data-favorite="${escapeAttr(product.id)}" aria-label="${state.favorites.includes(product.id)?'Убрать из избранного':'Добавить в избранное'}">${state.favorites.includes(product.id)?'♥':'♡'}</button></div></div><div class="product-info" data-open="${escapeAttr(product.id)}"><h3 class="product-name">${escapeHtml(productTitle(product,variant))}</h3>${productCategoryButton(product)}<p class="product-meta">${escapeHtml(variantLabel(variant))}</p>${sleepSize?`<p class="product-sleep-size">Спальное место: <strong>${escapeHtml(sleepSize)}</strong></p>`:''}${selectors}<div class="product-bottom">${priceTemplate(variant)}<button class="quick-add" data-add="${escapeAttr(product.id)}" data-source="${variant.sourceId}">Добавить в заказ</button></div></div></article>`;
+  return`<article class="product-card"><div class="product-visual" data-card-gallery="${escapeAttr(product.id)}" data-photo-index="0"><div class="product-image-stage" data-open="${escapeAttr(product.id)}" tabindex="0" role="button"><img src="${escapeAttr(imageUrl(variant.primaryImage))}" alt="${escapeAttr(productTitle(product,variant))}" loading="${mobileWebKitSafe?'eager':firstScreenImage?'eager':'lazy'}" fetchpriority="${firstScreenImage?'high':mobileWebKitSafe?'auto':'low'}" decoding="sync"></div><div class="product-visual-controls"><div class="card-photo-pager"><button class="card-photo-nav previous" data-card-photo="-1" aria-label="Предыдущее фото">‹</button><button class="card-photo-nav next" data-card-photo="1" aria-label="Следующее фото">›</button></div><button class="favorite ${state.favorites.includes(product.id)?'active':''}" data-favorite="${escapeAttr(product.id)}" aria-label="${state.favorites.includes(product.id)?'Убрать из избранного':'Добавить в избранное'}">${state.favorites.includes(product.id)?'♥':'♡'}</button></div></div><div class="product-info" data-open="${escapeAttr(product.id)}"><h3 class="product-name">${escapeHtml(productTitle(product,variant))}</h3>${productCategoryButton(product)}${cardSpecsTemplate(variant)}${sleepSize?`<p class="product-sleep-size">Спальное место: <strong>${escapeHtml(sleepSize)}</strong></p>`:''}${selectors}<div class="product-bottom">${priceTemplate(variant)}<button class="quick-add" data-add="${escapeAttr(product.id)}" data-source="${variant.sourceId}">Добавить в заказ</button></div></div></article>`;
 }
 
 function detailGallery(images,name){
