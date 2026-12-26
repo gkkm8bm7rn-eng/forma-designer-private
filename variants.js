@@ -179,17 +179,51 @@ function cardSpecsTemplate(variant){
   return `<p class="product-meta card-specs">${size?`<span class="card-dimensions">${escapeHtml(size)}</span>`:''}${chunks.length?`<span>${escapeHtml(chunks.join(' · '))}</span>`:''}</p>`;
 }
 
+// Stage mobile image requests without using WebKit native lazy loading.
+const mobilePhotoQueueSupported='IntersectionObserver' in window&&'MutationObserver' in window;
+if(mobilePhotoQueueSupported){
+  const grid=document.getElementById('productGrid');
+  if(grid){
+    const enqueue=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        const img=entry.target;
+        enqueue.unobserve(img);
+        const src=img.getAttribute('data-deferred-src');
+        if(!src)continue;
+        img.removeAttribute('data-deferred-src');
+        img.src=src;
+      }
+    },{root:null,rootMargin:'240px 0px',threshold:0});
+    const scan=root=>{
+      if(root instanceof HTMLImageElement&&root.hasAttribute('data-deferred-src'))enqueue.observe(root);
+      root.querySelectorAll?.('img[data-deferred-src]').forEach(img=>enqueue.observe(img));
+    };
+    scan(grid);
+    new MutationObserver(records=>{
+      for(const record of records){
+        record.removedNodes.forEach(node=>{
+          if(node.nodeType!==1)return;
+          if(node instanceof HTMLImageElement)enqueue.unobserve(node);
+          node.querySelectorAll?.('img[data-deferred-src]').forEach(img=>enqueue.unobserve(img));
+        });
+        record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)});
+      }
+    }).observe(grid,{subtree:true,childList:true});
+  }
+}
+
 function cardTemplate(product,priorityIndex=Infinity){
   let variant=currentVariant(product,product._selected);
   product._selected=variant.sourceId;
   const mobileWebKitSafe=window.matchMedia('(max-width:640px)').matches;
-  const selectors=variantChoices(product,variant),sleepSize=sleepingSize(product,variant),firstScreenImage=priorityIndex<(mobileWebKitSafe?2:4);
-  return`<article class="product-card"><div class="product-visual" data-card-gallery="${escapeAttr(product.id)}" data-photo-index="0"><div class="product-image-stage" data-open="${escapeAttr(product.id)}" tabindex="0" role="button"><img src="${escapeAttr(imageUrl(variant.primaryImage))}" alt="${escapeAttr(productTitle(product,variant))}" loading="${mobileWebKitSafe?'eager':firstScreenImage?'eager':'lazy'}" fetchpriority="${firstScreenImage?'high':mobileWebKitSafe?'auto':'low'}" decoding="sync"></div><div class="product-visual-controls"><div class="card-photo-pager"><button class="card-photo-nav previous" data-card-photo="-1" aria-label="Предыдущее фото">‹</button><button class="card-photo-nav next" data-card-photo="1" aria-label="Следующее фото">›</button></div><button class="favorite ${state.favorites.includes(product.id)?'active':''}" data-favorite="${escapeAttr(product.id)}" aria-label="${state.favorites.includes(product.id)?'Убрать из избранного':'Добавить в избранное'}">${state.favorites.includes(product.id)?'♥':'♡'}</button></div></div><div class="product-info" data-open="${escapeAttr(product.id)}"><h3 class="product-name">${escapeHtml(productTitle(product,variant))}</h3>${productCategoryButton(product)}${cardSpecsTemplate(variant)}${sleepSize?`<p class="product-sleep-size">Спальное место: <strong>${escapeHtml(sleepSize)}</strong></p>`:''}${selectors}<div class="product-bottom">${priceTemplate(variant)}<button class="quick-add" data-add="${escapeAttr(product.id)}" data-source="${variant.sourceId}">Добавить в заказ</button></div></div></article>`;
+  const selectors=variantChoices(product,variant),sleepSize=sleepingSize(product,variant),firstScreenImage=priorityIndex<(mobileWebKitSafe?2:4),deferMobilePhoto=mobileWebKitSafe&&mobilePhotoQueueSupported&&!firstScreenImage;
+  return`<article class="product-card"><div class="product-visual" data-card-gallery="${escapeAttr(product.id)}" data-photo-index="0"><div class="product-image-stage" data-open="${escapeAttr(product.id)}" tabindex="0" role="button"><img ${deferMobilePhoto?'data-deferred-src':'src'}="${escapeAttr(imageUrl(variant.primaryImage))}" alt="${escapeAttr(productTitle(product,variant))}" loading="${mobileWebKitSafe?'eager':firstScreenImage?'eager':'lazy'}" fetchpriority="${firstScreenImage?'high':mobileWebKitSafe?'auto':'low'}" decoding="sync"></div><div class="product-visual-controls"><div class="card-photo-pager"><button class="card-photo-nav previous" data-card-photo="-1" aria-label="Предыдущее фото">‹</button><button class="card-photo-nav next" data-card-photo="1" aria-label="Следующее фото">›</button></div><button class="favorite ${state.favorites.includes(product.id)?'active':''}" data-favorite="${escapeAttr(product.id)}" aria-label="${state.favorites.includes(product.id)?'Убрать из избранного':'Добавить в избранное'}">${state.favorites.includes(product.id)?'♥':'♡'}</button></div></div><div class="product-info" data-open="${escapeAttr(product.id)}"><h3 class="product-name">${escapeHtml(productTitle(product,variant))}</h3>${productCategoryButton(product)}${cardSpecsTemplate(variant)}${sleepSize?`<p class="product-sleep-size">Спальное место: <strong>${escapeHtml(sleepSize)}</strong></p>`:''}${selectors}<div class="product-bottom">${priceTemplate(variant)}<button class="quick-add" data-add="${escapeAttr(product.id)}" data-source="${variant.sourceId}">Добавить в заказ</button></div></div></article>`;
 }
 
 function detailGallery(images,name){
   const navigation=images.length>1?`<div class="gallery-navigation"><button class="gallery-nav previous" type="button" data-gallery-photo="-1" aria-label="Предыдущее фото">‹</button><button class="gallery-nav next" type="button" data-gallery-photo="1" aria-label="Следующее фото">›</button></div>`:'';
-  return`<div class="gallery" data-gallery-index="0"><div class="gallery-stage"><img class="gallery-main" id="galleryMain" src="${escapeAttr(imageUrl(images[0]))}" alt="${escapeAttr(stripModel(name))}" decoding="async">${navigation}<span class="sr-only" data-gallery-status aria-live="polite">Фото 1 из ${images.length}</span></div><div class="thumbnails">${images.map((src,i)=>`<button class="thumbnail ${i===0?'active':''}" type="button" data-image="${escapeAttr(imageUrl(src))}" aria-label="Показать фото ${i+1} из ${images.length}"><img src="${escapeAttr(imageUrl(src))}" alt="Фото ${i+1}" loading="lazy" decoding="async"></button>`).join('')}</div></div>`;
+  return`<div class="gallery" data-gallery-index="0"><div class="gallery-stage"><img class="gallery-main" id="galleryMain" src="${escapeAttr(imageUrl(images[0]))}" alt="${escapeAttr(stripModel(name))}" loading="eager" fetchpriority="high" decoding="async">${navigation}<span class="sr-only" data-gallery-status aria-live="polite">Фото 1 из ${images.length}</span></div><div class="thumbnails">${images.map((src,i)=>`<button class="thumbnail ${i===0?'active':''}" type="button" data-image="${escapeAttr(imageUrl(src))}" aria-label="Показать фото ${i+1} из ${images.length}"><img src="${escapeAttr(imageUrl(src))}" alt="Фото ${i+1}" loading="eager" fetchpriority="low" decoding="async"></button>`).join('')}</div></div>`;
 }
 
 function detailTemplate(product,variant){
@@ -224,7 +258,9 @@ async function changeCardPhoto(visual,delta){
   if(images.length<2)return;
   const current=Number(visual.dataset.photoIndex||0),next=(current+delta+images.length)%images.length;
   visual.dataset.photoIndex=String(next);
-  visual.querySelector('img').src=imageUrl(images[next]);
+  const img=visual.querySelector('img');
+  img.removeAttribute('data-deferred-src');
+  img.src=imageUrl(images[next]);
 }
 
 document.addEventListener('click',event=>{
