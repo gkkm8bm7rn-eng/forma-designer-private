@@ -34,6 +34,7 @@ async function capture(page){
     });
   },props);
 }
+const pixelIssues=[];
 async function compare(page,label){
   await style(page,baseline);const old=await capture(page);await page.evaluate(()=>{window.__fullOriginal=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e);return Array.from(s).map(p=>[p,s.getPropertyValue(p)])})});let a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
   await style(page,candidate);const next=await capture(page);let b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
@@ -50,8 +51,7 @@ async function compare(page,label){
   let different=pixelDiff(a,b).n;
   if(different){console.log('Initial pixel diff',label,JSON.stringify(pixelDiff(a,b)));await style(page,baseline);const a2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));await style(page,candidate);const b2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));console.log('Repeat stability',label,JSON.stringify({baseline:pixelDiff(a,a2),candidate:pixelDiff(b,b2),comparison:pixelDiff(a2,b2)}));different=pixelDiff(a2,b2).n;}
   if(different){const points=pixelDiff(a,b).coords.map(c=>c.slice(0,2));const diagnostic=await page.evaluate(points=>{const els=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length);const diffs=[];for(let i=0;i<els.length;i++){const e=els[i],s=getComputedStyle(e);for(const [p,old] of window.__fullOriginal[i]??[]){const value=s.getPropertyValue(p);if(value!==old&&diffs.length<100)diffs.push([e.tagName,e.id,String(e.className).slice(0,100),p,old,value])}}return {differences:diffs,points:points.map(([x,y])=>[x,y,document.elementsFromPoint(x,y).map(e=>[e.tagName,e.id,String(e.className).slice(0,100)])])}},points);console.log('Full computed style diagnostic',JSON.stringify(diagnostic));}
-  assert.equal(different,0,label+' differing screenshot pixels');
-  console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
+  if(different){pixelIssues.push({label,different});console.log('PIXEL ISSUE:',label,different,'pixels; computed styles checked');}else console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
 }
 for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
   const browser=await engine.launch({headless:true});
@@ -84,3 +84,6 @@ for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
     }
   }finally{await browser.close()}
 }
+
+console.log('FINAL PIXEL ISSUES',JSON.stringify(pixelIssues));
+assert.deepEqual(pixelIssues,[],'Strict visual differences remain');
