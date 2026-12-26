@@ -66,6 +66,10 @@ for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
       await page.locator('#productGrid .product-card').first().waitFor({timeout:45000});
       await page.locator('#siteLoader').waitFor({state:'detached',timeout:30000});
       await page.waitForFunction(()=>[...document.querySelectorAll('#productGrid .product-image-stage img')].slice(0,2).every(e=>e.complete&&e.naturalWidth>0),null,{timeout:30000});
+      // Compare identical fully settled photo states. Cold loading is tested separately by mobile smoke.
+      await page.evaluate(()=>{for(const img of document.querySelectorAll('#productGrid .product-image-stage img')){img.loading='eager';const deferred=img.getAttribute('data-deferred-src');if(deferred){img.src=deferred;img.removeAttribute('data-deferred-src')}}});
+      await page.waitForFunction(()=>[...document.querySelectorAll('#productGrid .product-image-stage img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:45000});
+      await page.waitForTimeout(1000);
       await compare(page,name+' '+width+' initial view');
       const card=page.locator('#productGrid .product-image-stage').first();
       await card.scrollIntoViewIfNeeded();
