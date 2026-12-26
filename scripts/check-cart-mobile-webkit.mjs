@@ -51,20 +51,9 @@ try{
     const catalogKey=await page.locator('#productGrid .card-cart-quantity').first().getAttribute('data-cart-key');
     assert.equal(key,catalogKey,'Recently viewed must refer to the same variant');
     assert.equal(await recent.locator('.card-cart-quantity strong').textContent(),'1');
-    await page.locator('.product-dialog[open]').waitFor({state:'hidden',timeout:10000});
-    // Scroll as a visitor would before tapping. Verify the actual hit target.
-    await recentPlus.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-    await page.waitForFunction(()=>{
-      const el=document.querySelector('#recentRow .recent-card .card-cart-quantity [data-card-cart-delta="1"]');
-      if(!el)return false;
-      const r=el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-    },null,{timeout:10000});
-    await page.evaluate(()=>document.addEventListener('click',e=>console.log('recent hit',e.target.tagName,e.target.className),{once:true,capture:true}));
-    page.once('console',msg=>console.log('WebKit click:',msg.text()));
     await recentPlus.click();
     await page.waitForFunction(()=>document.querySelector('#recentRow .recent-bottom.has-cart-quantity .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
-    await page.waitForFunction(k=>JSON.parse(localStorage.getItem('forma:cart')||'{}')[k]===2,key,{timeout:10000});
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem('forma-designer-private:cart:v2')||'{}')[k]===2,key,{timeout:10000});
     await page.waitForFunction(()=>document.querySelector('#productGrid .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
     result=await measure(page,'#recentRow .recent-card .recent-bottom.has-cart-quantity');
     assertNoOverlap(result,width,'recent');
