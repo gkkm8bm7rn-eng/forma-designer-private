@@ -31,8 +31,9 @@ try{
         const imgs=[...document.querySelectorAll('#productGrid .product-image-stage img')].slice(0,2);
         const timing=performance.getEntriesByType('resource');
         const image=imgs.map(i=>{const r=timing.find(e=>e.name===i.currentSrc);return{url:i.currentSrc,width:i.naturalWidth,bytes:r?.encodedBodySize,start:r?.startTime,end:r?.responseEnd}});
-        const data=timing.filter(e=>/catalog-index\.json|storefront\.css|\/app\.js/.test(e.name)).map(e=>({path:new URL(e.name).pathname.split('/').pop(),encoded:e.encodedBodySize,decoded:e.decodedBodySize,start:e.startTime,end:e.responseEnd})); return {...window.firstPerf,image,data,count:document.querySelectorAll('#productGrid .product-card').length,networkBeforeRow:timing.filter(e=>e.startTime<=window.firstPerf.photos).length};
+        const data=timing.filter(e=>/catalog-index\.json|storefront\.css|\/app\.js/.test(e.name)).map(e=>({path:new URL(e.name).pathname.split('/').pop(),encoded:e.encodedBodySize,decoded:e.decodedBodySize,start:e.startTime,end:e.responseEnd})); return {...window.firstPerf,image,data,analyticsMode:document.documentElement.dataset.analyticsMode,release:document.querySelector('link[href^="storefront.css"]')?.href,count:document.querySelectorAll('#productGrid .product-card').length,networkBeforeRow:timing.filter(e=>e.startTime<=window.firstPerf.photos).length};
       });
+      assert.equal(result.analyticsMode,'internal','Analytics suppression must be active');
       assert.equal(result.count,24);
       assert.ok(result.image.every(x=>x.width>0&&x.bytes>0),'Missing image timing');
       assert.ok(result.image.every(x=>x.url.includes('/assets/products/')),'Unexpected first-row photo');
