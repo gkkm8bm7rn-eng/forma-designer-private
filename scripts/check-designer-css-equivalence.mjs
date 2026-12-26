@@ -35,7 +35,7 @@ async function capture(page){
   },props);
 }
 async function compare(page,label){
-  await style(page,baseline);const old=await capture(page);let a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
+  await style(page,baseline);const old=await capture(page);await page.evaluate(()=>{window.__fullOriginal=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e);return Array.from(s).map(p=>[p,s.getPropertyValue(p)])})});let a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
   await style(page,candidate);const next=await capture(page);let b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
   if(next.length!==old.length){console.log('NODE COUNT DIFF',label,old.filter(e=>!next.some(n=>n.id===e.id)).map(e=>e.id),next.filter(e=>!old.some(n=>n.id===e.id)).map(e=>e.id))}
   assert.equal(next.length,old.length,label+' visible node count');
@@ -49,6 +49,7 @@ async function compare(page,label){
   const pixelDiff=(x,y)=>{let n=0,coords=[];for(let i=0;i<x.data.length;i+=4)if(x.data[i]!==y.data[i]||x.data[i+1]!==y.data[i+1]||x.data[i+2]!==y.data[i+2]||x.data[i+3]!==y.data[i+3]){n++;if(coords.length<10)coords.push([i/4%x.width,Math.floor(i/4/x.width),Array.from(x.data.subarray(i,i+4)),Array.from(y.data.subarray(i,i+4))])}return {n,coords}};
   let different=pixelDiff(a,b).n;
   if(different){console.log('Initial pixel diff',label,JSON.stringify(pixelDiff(a,b)));await style(page,baseline);const a2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));await style(page,candidate);const b2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));console.log('Repeat stability',label,JSON.stringify({baseline:pixelDiff(a,a2),candidate:pixelDiff(b,b2),comparison:pixelDiff(a2,b2)}));different=pixelDiff(a2,b2).n;}
+  if(different){const points=pixelDiff(a,b).coords.map(c=>c.slice(0,2));const diagnostic=await page.evaluate(points=>{const els=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length);const diffs=[];for(let i=0;i<els.length;i++){const e=els[i],s=getComputedStyle(e);for(const [p,old] of window.__fullOriginal[i]??[]){const value=s.getPropertyValue(p);if(value!==old&&diffs.length<100)diffs.push([e.tagName,e.id,String(e.className).slice(0,100),p,old,value])}}return {differences:diffs,points:points.map(([x,y])=>[x,y,document.elementsFromPoint(x,y).map(e=>[e.tagName,e.id,String(e.className).slice(0,100)])])}},points);console.log('Full computed style diagnostic',JSON.stringify(diagnostic));}
   assert.equal(different,0,label+' differing screenshot pixels');
   console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
 }
