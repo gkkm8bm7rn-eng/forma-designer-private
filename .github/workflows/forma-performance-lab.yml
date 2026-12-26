@@ -1,0 +1,27 @@
+name: FORMA first-visit performance lab
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install Pillow
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Generate isolated test fixtures
+        run: python3 scripts/prepare-perf-lab.py
+      - name: Measure cold simulated 4G first row
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/forma-perf-root >/tmp/perf-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do if curl -sSf http://127.0.0.1:8765/original/ >/dev/null; then break; fi; sleep 1; done
+          node scripts/measure-perf-lab.mjs
