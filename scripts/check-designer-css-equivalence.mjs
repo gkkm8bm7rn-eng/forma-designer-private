@@ -25,12 +25,12 @@ async function capture(page){
     const nodes=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(el=>el.getClientRects().length);
     return nodes.map(el=>{
       const s=getComputedStyle(el),b=el.getBoundingClientRect();
-      let values=Object.fromEntries(props.map(p=>[p,s.getPropertyValue(p)]));
+      let values=Object.fromEntries([...new Set([...props,...Array.from(s)])].map(p=>[p,s.getPropertyValue(p)]));
       for(const pseudo of ['::before','::after']){
         const ps=getComputedStyle(el,pseudo);
-        if(ps.content!=='none'&&ps.content!=='normal')for(const p of props)values[pseudo+p]=ps.getPropertyValue(p);
+        if(ps.content!=='none'&&ps.content!=='normal')for(const p of new Set([...props,...Array.from(ps)]))values[pseudo+p]=ps.getPropertyValue(p);
       }
-      return {id:el.tagName+'#'+el.id+'.'+(typeof el.className==='string'?el.className:''),rect:[b.x,b.y,b.width,b.height].map(x=>Math.round(x*100)/100),values};
+      return {id:el.tagName+'#'+el.id+'.'+(typeof el.className==='string'?el.className:''),rect:[b.x,b.y,b.width,b.height].map(x=>Math.round(x*100)/100),image:el instanceof HTMLImageElement?[el.currentSrc,el.naturalWidth,el.naturalHeight]:null,values};
     });
   },props);
 }
@@ -50,13 +50,70 @@ async function compare(page,label){
   const pixelDiff=(x,y)=>{let n=0,coords=[];for(let i=0;i<x.data.length;i+=4)if(x.data[i]!==y.data[i]||x.data[i+1]!==y.data[i+1]||x.data[i+2]!==y.data[i+2]||x.data[i+3]!==y.data[i+3]){n++;if(coords.length<21)coords.push([i/4%x.width,Math.floor(i/4/x.width),Array.from(x.data.subarray(i,i+4)),Array.from(y.data.subarray(i,i+4))])}return {n,coords}};
   let different=pixelDiff(a,b).n;
   if(different){console.log('Initial pixel diff',label,JSON.stringify(pixelDiff(a,b)));await style(page,baseline);const a2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));await style(page,candidate);const b2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));console.log('Repeat stability',label,JSON.stringify({baseline:pixelDiff(a,a2),candidate:pixelDiff(b,b2),comparison:pixelDiff(a2,b2)}));a=a2;b=b2;different=pixelDiff(a,b).n;}
-  let fullStyleEquivalent=true;
-  if(different){const points=pixelDiff(a,b).coords.map(c=>c.slice(0,2));const diagnostic=await page.evaluate(points=>{const els=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length);const diffs=[];for(let i=0;i<els.length;i++){const e=els[i],s=getComputedStyle(e);for(const [p,old] of window.__fullOriginal[i]??[]){const value=s.getPropertyValue(p);if(value!==old&&diffs.length<100)diffs.push([e.tagName,e.id,String(e.className).slice(0,100),p,old,value])}}return {differences:diffs,points:points.map(([x,y])=>[x,y,document.elementsFromPoint(x,y).map(e=>[e.tagName,e.id,String(e.className).slice(0,100)])])}},points);console.log('Full computed style diagnostic',JSON.stringify(diagnostic));fullStyleEquivalent=diagnostic.differences.length===0;}
-  // Owner approved up to twenty subvisual raster pixels on Chromium at 768px only.
-  // Never relax computed-style/geometry checks or allow differences elsewhere.
-  const allowed=label==='Chromium 768 initial view'&&fullStyleEquivalent&&different<=20&&pixelDiff(a,b).coords.every(([x,y,p,q])=>p.every((v,i)=>Math.abs(v-q[i])<=3));
+  let fullStyleEquivalent=true, roundedEdgesOnly=false;
+  if(different){
+    const points=pixelDiff(a,b).coords.map(c=>c.slice(0,2));
+    const diagnostic=await page.evaluate(points=>{
+      const els=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length);
+      const diffs=[];
+      for(let i=0;i<els.length;i++){
+        const e=els[i],s=getComputedStyle(e);
+        for(const [p,old] of window.__fullOriginal[i]??[]){
+          const value=s.getPropertyValue(p);if(value!==old&&diffs.length<100)diffs.push([e.tagName,e.id,String(e.className).slice(0,100),p,old,value]);
+        }
+      }
+      // A tiny raster difference is acceptable only on a real rounded corner arc.
+      // Measure distance from the PNG pixel centre to the outer border arc,
+      // not merely whether the pixel lies inside a broad corner rectangle.
+      const distanceToArc=(x,y,r,s)=>{
+        const w=r.width,h=r.height;
+        if(!w||!h)return Infinity;
+        const names=['top-left','top-right','bottom-right','bottom-left'];
+        const sizes=names.map(n=>{
+          const t=s.getPropertyValue('border-'+n+'-radius').trim().split(/\s+/);
+          const length=(v,b)=>v.endsWith('%')?parseFloat(v)*b/100:parseFloat(v);
+          return [length(t[0]||'0',w),length(t[1]||t[0]||'0',h)];
+        });
+        if(sizes.some(a=>a.some(v=>!Number.isFinite(v)||v<0)))return Infinity;
+        // Zero-radius sums do not constrain the proportional scale.
+        const ratios=[1];for(const [limit,v] of [[w,sizes[0][0]+sizes[1][0]],[w,sizes[3][0]+sizes[2][0]],[h,sizes[0][1]+sizes[3][1]],[h,sizes[1][1]+sizes[2][1]]])if(v>0)ratios.push(limit/v);
+        const scale=Math.min(...ratios);
+        let best=Infinity;
+        for(let i=0;i<4;i++){
+          const [rx,ry]=sizes[i].map(v=>v*scale);
+          if(rx<=0||ry<=0)continue;
+          const left=i===0||i===3,top=i===0||i===1;
+          const cx=left?r.left+rx:r.right-rx,cy=top?r.top+ry:r.bottom-ry;
+          const sx=left?-1:1,sy=top?-1:1;
+          // Outer border curve. A 1.5 CSS-pixel band covers rasterization at DPR 1.
+          for(let k=0;k<=128;k++){
+            const angle=k*Math.PI/256;
+            best=Math.min(best,Math.hypot(x-(cx+sx*rx*Math.cos(angle)),y-(cy+sy*ry*Math.sin(angle))));
+          }
+        }
+        return best;
+      };
+      return {differences:diffs,points:points.map(([x,y])=>{
+        const hits=document.elementsFromPoint(x+.5,y+.5);
+        const matches=els.filter(e=>{
+          const r=e.getBoundingClientRect();
+          if(x+.5<r.left-1.5||x+.5>r.right+1.5||y+.5<r.top-1.5||y+.5>r.bottom+1.5)return false;
+          // Require a relevant painted element or its ancestor/descendant, not an unrelated obscured corner.
+          if(!hits.includes(e)&&!hits.some(h=>h!==document.body&&h!==document.documentElement&&h.contains(e)&&e.parentElement===h))return false;
+          return distanceToArc(x+.5,y+.5,r,getComputedStyle(e))<=1.5;
+        }).map(e=>[e.tagName,e.id,String(e.className).slice(0,100)]);
+        return {x,y,hits:hits.map(e=>[e.tagName,e.id,String(e.className).slice(0,100)]),roundedBoundary:matches};
+      })};
+    },points);console.log('Full computed style and rounded-edge diagnostic',JSON.stringify(diagnostic));
+    fullStyleEquivalent=diagnostic.differences.length===0;
+    roundedEdgesOnly=diagnostic.points.every(p=>p.roundedBoundary.length>0);
+  }
+  // Owner approved a universal exception for <=20 pixels per screenshot, each
+  // <=3/255 per channel, only within the rounded-corner raster edge band.
+  // All computed style, geometry, and image-source checks remain mandatory.
+  const allowed=fullStyleEquivalent&&roundedEdgesOnly&&different<=20&&pixelDiff(a,b).coords.every(([x,y,p,q])=>p.every((v,i)=>Math.abs(v-q[i])<=3));
   if(different&&!allowed){pixelIssues.push({label,different});console.log('PIXEL ISSUE:',label,different,'pixels; computed styles checked');}
-  else if(different)console.log('PASS APPROVED RASTER EXCEPTION:',label,different,'pixels, delta <=3/255, all computed styles identical');
+  else if(different)console.log('PASS APPROVED RASTER EXCEPTION:',label,different,'pixels, delta <=3/255, rounded edges only, all computed styles identical');
   else console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
 }
 for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
