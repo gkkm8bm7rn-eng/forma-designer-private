@@ -8,7 +8,7 @@ const RESOURCES=[
   },
   {
     "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1",
-    "sha256": "0493fb0488ac58ac9287e1d81ac1f5a11a67305de41c4a7a5d98bc8bda992ac5"
+    "sha256": "1a4e498086313557d3bb0382b796c7d41661916c4be00490c5abea74403afa61"
   },
   {
     "url": "journal/header.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1",
