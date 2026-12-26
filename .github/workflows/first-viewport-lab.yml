@@ -1,0 +1,20 @@
+name: FORMA first viewport prototype
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  first-viewport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install Pillow
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build temporary fixtures, run functional and performance comparisons
+        run: node scripts/first-viewport-lab.mjs
