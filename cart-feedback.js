@@ -100,19 +100,9 @@ function localizeMedia(root){
   });
 }
 function prioritizeImages(){
-  var connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-  var weak=!!(connection&&(connection.saveData||connection.effectiveType==='slow-2g'||connection.effectiveType==='2g'));
-  var mobile=window.matchMedia&&window.matchMedia('(max-width:640px)').matches;
-  var highCount=weak?(mobile?2:3):(mobile?4:6);
-  document.querySelectorAll('#productGrid .product-image-stage img').forEach(function(img,index){
-    var high=index<highCount;
-    img.setAttribute('loading',mobile||high?'eager':'lazy');
-    img.setAttribute('fetchpriority',high?'high':'low');
-    img.setAttribute('decoding','async');
-  });
-  var main=document.getElementById('galleryMain');
-  if(main){main.setAttribute('loading','eager');main.setAttribute('fetchpriority','high');main.setAttribute('decoding','async')}
-  document.querySelectorAll('#productDetail .thumbnail img,#recentRow img,#cartItems img').forEach(function(img){
+  // Catalog and dialog images have one owner: variants.js. In particular do
+  // not replace its synchronous mobile decoding or eager gallery thumbnails.
+  document.querySelectorAll('#recentRow img,#cartItems img').forEach(function(img){
     img.setAttribute('loading','lazy');
     img.setAttribute('fetchpriority','low');
     img.setAttribute('decoding','async');
@@ -132,14 +122,59 @@ window.setTimeout(function(){optimizeMedia(document)},0);
 var resizeTimer=0;window.addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=window.setTimeout(prioritizeImages,120)},{passive:true});
 })();
 
-/* Register immediately rather than waiting for window.load. On a weak first
-   connection this lets the worker claim the page while catalog data is still
-   loading, so product images can already use the same-origin Cloudflare path. */
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(function(error){
-    console.warn('[service-worker] registration skipped',error);
-  });
-}
+/* First-time visitors should receive visible catalog photos before the
+   service worker downloads and checks the entire immutable offline release.
+   Keep the same complete verified cache, but start installation in a later
+   phase. Do not rely on window.load, which can wait on unrelated images. */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var grid=document.getElementById('productGrid'),detail=document.getElementById('productDetail');
+  var started=false,scheduled=false,observer=null,timer=null;
+  function ready(){
+    var cards=grid?Array.from(grid.querySelectorAll('.product-card')):[];
+    var required=cards.slice(0,window.matchMedia('(max-width:640px)').matches?2:4);
+    if(!required.length||!required.every(function(card){
+      var img=card.querySelector('.product-image-stage img');
+      return img&&img.complete&&img.naturalWidth>0;
+    }))return false;
+    var dialog=document.getElementById('productDialog');
+    if(dialog&&dialog.open){
+      var main=document.getElementById('galleryMain');
+      if(!main||!main.complete||!main.naturalWidth)return false;
+    }
+    return true;
+  }
+  function register(){
+    if(started)return;
+    started=true;
+    if(timer)clearTimeout(timer);
+    observer&&observer.disconnect();
+    document.removeEventListener('load',check,true);
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(function(error){
+      console.warn('[service-worker] registration skipped',error);
+    });
+  }
+  function check(){
+    if(started||scheduled||!ready())return;
+    scheduled=true;
+    // Allow paint and first interaction before starting background work.
+    window.setTimeout(function(){
+      scheduled=false;
+      if(started)return;
+      if(ready())register();
+      else check();
+    },1200);
+  }
+  if('MutationObserver' in window){
+    observer=new MutationObserver(check);
+    if(grid)observer.observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+    if(detail)observer.observe(detail,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  }
+  document.addEventListener('load',check,true);
+  // A genuinely broken image must not permanently disable offline setup.
+  timer=window.setTimeout(register,30000);
+  check();
+})();
 
 
 /* Header question shortcut. It mirrors the cart sharing model: the shopper
