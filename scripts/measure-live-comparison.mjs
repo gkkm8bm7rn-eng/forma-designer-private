@@ -6,11 +6,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-// Isolated A/B fixtures: identical original HTML, JS, data and photos. Only CSS bytes differ.
+// Isolated A/B fixtures: identical checked-out HTML, JS, data and photos. Only CSS bytes differ.
 const cleanCommit='b8fb8e9a5f8a14bc0feaf5ed7128f6593313a1d6';
 execFileSync('git',['fetch','--depth=1','origin',cleanCommit],{stdio:'inherit'});
 const cleanCss=execFileSync('git',['show',cleanCommit+':storefront.css'],{maxBuffer:2e6});
-const originalCss=await fs.readFile('storefront.css');
+const originalCommit='f408b27e5487f224d23fd80e1b35827b8e1caf5d';
+execFileSync('git',['fetch','--depth=1','origin',originalCommit],{stdio:'inherit'});
+const originalCss=execFileSync('git',['show',originalCommit+':storefront.css'],{maxBuffer:2e6});
+assert.equal(createHash('sha256').update(originalCss).digest('hex'),'1a4e498086313557d3bb0382b796c7d41661916c4be00490c5abea74403afa61');
 assert.equal(originalCss.length,160442);assert.equal(cleanCss.length,121184);
 assert.equal(createHash('sha256').update(cleanCss).digest('hex'),'008d8779cb285ac25236536617241e8bcafb6b7e949415df4a80cf804a346b6c');
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
