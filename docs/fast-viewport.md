@@ -1,0 +1,10 @@
+# Fast initial catalog viewport (December 2026)
+
+This is the lean variant of the first-viewport experiment, not static/duplicated product cards.
+
+- The canonical catalog renderer and release data are unchanged. Only the three existing initial JSON requests start in the HTML head; the application consumes those same responses when they match its `DATA_BASE`.
+- Preloads target the actual first row: 2/4/5/6/7 cards according to the existing CSS breakpoints. The map contains only the first 24 canonical card primary photographs, derived at build time from runtime ranking. Lightweight WebP files (480 and 720 px, quality 86) are content-addressed; use originals for higher resolution, unmatched paths and failed preview requests. All expanded product galleries retain original photos. Nothing changes in the catalog master data, CSS, journal or URL routing.
+- The HTML map is attached to one immutable catalog data release. When the catalog release changes, the guard prevents obsolete data or previews from being used by the app. Refresh or remove the generated preload block during the next catalog release; do not hand-maintain a second product list. If the refresh is deferred, canonical original images and normal runtime data requests continue to function.
+- `scripts/build-fast-viewport-candidate.mjs` records the one-time build and measured regression procedure against the approved pre-fastview1 source. It intentionally asserts exact source anchors and is not meant to be run blindly on an already patched shell. Reuse its canonical snapshot and Pillow preview generation for subsequent release builds; update the versioned shell resource checksums and verify before deployment.
+- `scripts/check-fast-viewport-upgrade.mjs` tests this specific release's transition from its predecessor. Run in a checkout with the baseline commit available and Chromium/WebKit installed through Playwright. Later releases should use their own predecessor and appropriate expectations.
+- To roll back, revert the entire fast-view change together, including index, scripts, checksums and previews. Do not mix shell versions or remove original photo files.
