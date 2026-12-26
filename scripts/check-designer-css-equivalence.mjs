@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chromium, webkit, devices } from 'playwright';
+import { PNG } from 'pngjs';
+
+const baseline=execFileSync('git',['show','f408b27e5487f224d23fd80e1b35827b8e1caf5d:storefront.css'],{encoding:'utf8',maxBuffer:2e6});
+const candidate=fs.readFileSync('storefront.css','utf8');
+const parts=JSON.parse(fs.readFileSync('styles/manifest.json','utf8')).sources;
+assert.equal(parts.map(n=>'/* Source: '+n+' */\n'+fs.readFileSync(n,'utf8')).join('\n'),candidate,'CSS source manifest differs from compiled CSS');
+assert.ok(Buffer.byteLength(candidate)<Buffer.byteLength(baseline)*0.8,'Expected at least 20% CSS reduction');
+const covers=JSON.parse(fs.readFileSync('scripts/css-cleanup-coverage.json','utf8'));
+const props=['display','visibility','position','color','background-color','background-image','background-size','background-repeat','background-attachment','background-position','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-radius','box-shadow','font-family','font-size','font-weight','font-style','line-height','letter-spacing','text-align','text-decoration-line','text-transform','padding','margin','gap','width','height','min-width','min-height','max-width','max-height','overflow-x','overflow-y','opacity','filter','backdrop-filter','transform','content','object-fit','flex-direction','grid-template-columns','grid-template-rows'];
+async function style(page,css) {
+  await page.evaluate(css=>{
+    let s=document.querySelector('#cssComparison');
+    if(!s){const link=document.querySelector('link[href^="storefront.css"]');s=document.createElement('style');s.id='cssComparison';link.before(s);link.disabled=true;}
+    s.textContent=css;
+  },css);
+  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+  await page.waitForTimeout(300);
+}
+async function capture(page){
+  return page.evaluate(props=>{
+    const nodes=[document.documentElement,document.body,...document.body.querySelectorAll('*')].filter(el=>el.getClientRects().length);
+    return nodes.map(el=>{
+      const s=getComputedStyle(el),b=el.getBoundingClientRect();
+      let values=Object.fromEntries(props.map(p=>[p,s.getPropertyValue(p)]));
+      for(const pseudo of ['::before','::after']){
+        const ps=getComputedStyle(el,pseudo);
+        if(ps.content!=='none'&&ps.content!=='normal')for(const p of props)values[pseudo+p]=ps.getPropertyValue(p);
+      }
+      return {id:el.tagName+'#'+el.id+'.'+(typeof el.className==='string'?el.className:''),rect:[b.x,b.y,b.width,b.height].map(x=>Math.round(x*100)/100),values};
+    });
+  },props);
+}
+async function compare(page,label){
+  await style(page,baseline);const old=await capture(page);const a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
+  await style(page,candidate);const next=await capture(page);const b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
+  assert.equal(next.length,old.length,label+' visible node count');
+  for(let i=0;i<old.length;i++) {
+    if(JSON.stringify(old[i])!==JSON.stringify(next[i])){
+      console.log('DIFF',label,i,old[i].id,JSON.stringify({rectOld:old[i].rect,rectNew:next[i].rect,styles:Object.fromEntries(Object.keys(old[i].values).filter(p=>old[i].values[p]!==next[i].values[p]).map(p=>[p,[old[i].values[p],next[i].values[p]]]))}));
+      throw new Error(label+' computed style mismatch');
+    }
+  }
+  assert.equal(a.width,b.width);assert.equal(a.height,b.height);
+  let different=0;for(let i=0;i<a.data.length;i+=4)if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2]||a.data[i+3]!==b.data[i+3])different++;
+  assert.equal(different,0,label+' differing screenshot pixels');
+  console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
+}
+for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
+  const browser=await engine.launch({headless:true});
+  try {
+    for(const width of [320,390,768,1440]){
+      const mobile=width<=640;
+      const context=await browser.newContext({...mobile?devices['iPhone 13']:devices['Desktop Chrome'],viewport:{width,height:mobile?844:900},deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+      const page=await context.newPage();
+      const unsupported=await page.evaluate(pairs=>pairs.filter(([property,previous,replacement])=>CSS.supports(property,previous)&&!CSS.supports(property,replacement)),covers);
+      assert.deepEqual(unsupported,[],name+' replacement values unsupported');
+      await page.goto('http://127.0.0.1:8765/?tetopt_internal=on',{waitUntil:'domcontentloaded',timeout:45000});
+      await page.locator('#productGrid .product-card').first().waitFor({timeout:45000});
+      await page.locator('#siteLoader').waitFor({state:'hidden',timeout:30000});
+      await page.waitForFunction(()=>[...document.querySelectorAll('#productGrid .product-image-stage img')].slice(0,2).every(e=>e.complete&&e.naturalWidth>0),null,{timeout:30000});
+      await compare(page,name+' '+width+' initial view');
+      const card=page.locator('#productGrid .product-image-stage').first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      await compare(page,name+' '+width+' catalog cards');
+      await card.click();
+      await page.locator('#productDialog[open]').waitFor({timeout:30000});
+      await page.waitForFunction(()=>document.querySelector('#galleryMain')?.naturalWidth>0&&[...document.querySelectorAll('#productDialog .thumbnail img')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:30000});
+      await compare(page,name+' '+width+' product dialog');
+      await page.locator('#productDialog .dialog-close').click();
+      await page.locator('#productDialog').waitFor({state:'hidden'});
+      await page.locator('#cartButton').click();
+      await page.locator('#cartDialog[open]').waitFor({timeout:15000});
+      await compare(page,name+' '+width+' cart drawer');
+      await context.close();
+    }
+  }finally{await browser.close()}
+}
