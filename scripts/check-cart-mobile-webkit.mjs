@@ -53,7 +53,7 @@ try{
     assert.equal(await recent.locator('.card-cart-quantity strong').textContent(),'1');
     await recentPlus.click();
     await page.waitForFunction(()=>document.querySelector('#recentRow .recent-bottom.has-cart-quantity .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
-    await page.waitForFunction(k=>JSON.parse(localStorage.getItem('forma:cart')||'{}')[k]===2,key,{timeout:10000});
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem('forma-designer-private:cart:v2')||'{}')[k]===2,key,{timeout:10000});
     await page.waitForFunction(()=>document.querySelector('#productGrid .card-cart-quantity strong')?.textContent==='2',null,{timeout:10000});
     result=await measure(page,'#recentRow .recent-card .recent-bottom.has-cart-quantity');
     assertNoOverlap(result,width,'recent');

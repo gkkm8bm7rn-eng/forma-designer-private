@@ -55,6 +55,41 @@ try {
   assert.ok(await page.locator('#productDetail').textContent(),'Product details are empty');
   assert.deepEqual(errors,[],'JavaScript page errors');
   console.log('PASS: product dialog, no uncaught JavaScript exceptions');
+  await page.locator('#productDialog .dialog-close').click();
+  await page.locator('#productDialog').waitFor({state:'hidden'});
+  const widths=[320,350,351,359,360,375,380,381,390,394,395,414,415,430,431,440,520,521,568,640,641,768,820,844,900,901,1024,1280,1366,1920,2560];
+  const issues=[];
+  async function measure(stage){
+    const row=await page.evaluate(()=>{
+      const w=document.documentElement.clientWidth;
+      const diff={};
+      for(const selector of ['.site-header','#cartButton','#cartCount','#searchForm','#productGrid','#productDialog[open]','#productDetail','.detail-scroll','.detail-copy h2','.detail-sticky-actions']){
+        const el=document.querySelector(selector);
+        if(!el||!el.offsetWidth)continue;
+        const r=el.getBoundingClientRect();
+        const over=Math.max(0,Math.round(r.right-w),Math.round(-r.left),selector==='#cartButton'?0:el.scrollWidth-el.clientWidth);
+        if(over>2)diff[selector]=over;
+      }
+      return {w,extra:document.documentElement.scrollWidth-w,search:parseFloat(getComputedStyle(document.querySelector('#searchInput')).fontSize),diff};
+    });
+    console.log('Layout',stage,JSON.stringify(row));
+    if(row.extra>2||Object.keys(row.diff).length||row.search<16)issues.push([stage,row]);
+  }
+  for(const width of widths){
+    await page.setViewportSize({width,height:width===844?390:width===568?320:width<500?844:900});
+    await page.locator('#searchInput').fill('');
+    await measure('catalog');
+    await page.locator('#searchInput').fill('M-24226');
+    await page.locator('#searchForm .search-submit').click();
+    await measure('search');
+    await page.locator('#productGrid .product-image-stage').first().click();
+    await page.locator('#productDialog[open] h2').filter({hasText:'M-24226'}).waitFor({timeout:8000});
+    await measure('dialog');
+    await page.locator('#productDialog .dialog-close').click();
+    await page.locator('#productDialog').waitFor({state:'hidden'});
+    await measure('closed');
+  }
+  assert.deepEqual(issues,[],'Viewport overflow or small search input');
   await context.close();
 } finally {
   await browser.close();
