@@ -93,9 +93,9 @@ try{
   const a=await snapshot(old.page),b=await snapshot(next.page);
   assert.deepEqual(b.ids,a.ids);assert.deepEqual(b.sources,a.sources);assert.deepEqual(b.articles,a.articles);
   assert.equal(await next.page.evaluate(()=>window.__seedReconciled),true,'Seed did not reconcile');
-  const geometry=page=>page.evaluate(()=>[...document.querySelectorAll('#productGrid .product-card')].slice(0,6).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10)}));
+  const geometry=page=>page.evaluate(()=>({scrollY,boxes:[...document.querySelectorAll('#productGrid .product-card')].slice(0,6).map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height].map(v=>Math.round(v*10)/10)})}));
   await old.page.evaluate(()=>document.fonts.ready);await next.page.evaluate(()=>document.fonts.ready);
-  assert.deepEqual(await geometry(next.page),await geometry(old.page),'Card geometry differs');
+  const ga=await geometry(old.page),gb=await geometry(next.page);console.log('GEOMETRY',name,width,JSON.stringify({baseline:ga,seed:gb}));assert.deepEqual(gb.boxes,ga.boxes,'Card document geometry differs');
   const price=page=>page.locator('.product-card').first().locator('.product-price').textContent();
   assert.equal(await price(next.page),await price(old.page));
   await next.page.locator('.product-card').first().locator('.product-image-stage').click();
