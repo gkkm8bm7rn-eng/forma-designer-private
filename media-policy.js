@@ -50,7 +50,7 @@ function curateGallery(product,variant){
     if(empty&&!empty.hidden&&!grid?.children.length)return true;
     const cards=[...grid?.querySelectorAll('.product-card')||[]];
     if(!cards.length)return false;
-    const required=cards.slice(0,window.__criticalCardCount());
+    const required=cards.slice(0,window.__criticalCardCount?.()??(window.matchMedia('(max-width:640px)').matches?2:4));
     return required.every(card=>{
       const img=card.querySelector('.product-image-stage img');
       return Boolean(img?.complete&&img.naturalWidth>0);
