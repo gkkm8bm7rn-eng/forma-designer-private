@@ -37,7 +37,8 @@ async function capture(page){
 async function compare(page,label){
   await style(page,baseline);const old=await capture(page);const a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
   await style(page,candidate);const next=await capture(page);const b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
-  if(next.length!==old.length){console.log('NODE COUNT DIFF',label,old.filter(e=>!next.some(n=>n.id===e.id)).map(e=>e.id),next.filter(e=>!old.some(n=>n.id===e.id)).map(e=>e.id))}\n  assert.equal(next.length,old.length,label+' visible node count');
+  if(next.length!==old.length){console.log('NODE COUNT DIFF',label,old.filter(e=>!next.some(n=>n.id===e.id)).map(e=>e.id),next.filter(e=>!old.some(n=>n.id===e.id)).map(e=>e.id))}
+  assert.equal(next.length,old.length,label+' visible node count');
   for(let i=0;i<old.length;i++) {
     if(JSON.stringify(old[i])!==JSON.stringify(next[i])){
       console.log('DIFF',label,i,old[i].id,JSON.stringify({rectOld:old[i].rect,rectNew:next[i].rect,styles:Object.fromEntries(Object.keys(old[i].values).filter(p=>old[i].values[p]!==next[i].values[p]).map(p=>[p,[old[i].values[p],next[i].values[p]]]))}));
