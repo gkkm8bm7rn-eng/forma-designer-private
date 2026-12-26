@@ -40,7 +40,7 @@ function curateGallery(product,variant){
   // Cached CSS and JS can update on separate requests. If the new loader styles
   // are not present yet, remove the markup immediately instead of ever showing
   // an unstyled block to the visitor.
-  if(getComputedStyle(loader).position!=='fixed'){loader.remove();return}
+  if(getComputedStyle(loader).position!=='fixed'){loader.remove();window.__finishFastViewport?.();return}
 
   let observer=null,timer=null,finished=false;
   const catalog=document.getElementById('catalog');
@@ -50,7 +50,7 @@ function curateGallery(product,variant){
     if(empty&&!empty.hidden&&!grid?.children.length)return true;
     const cards=[...grid?.querySelectorAll('.product-card')||[]];
     if(!cards.length)return false;
-    const required=cards.slice(0,window.matchMedia('(max-width:640px)').matches?2:4);
+    const required=cards.slice(0,window.__criticalCardCount());
     return required.every(card=>{
       const img=card.querySelector('.product-image-stage img');
       return Boolean(img?.complete&&img.naturalWidth>0);
@@ -65,7 +65,7 @@ function curateGallery(product,variant){
     if(timer)clearTimeout(timer);
     loader.dataset.releaseReason=reason;
     loader.classList.add('is-done');
-    window.setTimeout(()=>loader.remove(),420);
+    window.setTimeout(()=>{loader.remove();window.__finishFastViewport?.()},420);
   };
   const onChange=()=>{if(ready())finish('photos-ready')};
 
