@@ -1,0 +1,33 @@
+name: TETOpt comparison only
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gkkm8bm7rn-eng/tetopt
+          ref: main
+          path: tetopt-comparison
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Same cold profile as FORMA
+        run: |
+          echo "TETOpt commit: $(git -C tetopt-comparison rev-parse HEAD)"
+          mkdir -p /tmp/tetopt-perf-root
+          ln -s "$PWD/tetopt-comparison" /tmp/tetopt-perf-root/original
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/tetopt-perf-root >/tmp/tetopt-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do if curl -sSf http://127.0.0.1:8765/original/ >/dev/null; then break; fi; sleep 1; done
+          node scripts/measure-tetopt-comparison.mjs
