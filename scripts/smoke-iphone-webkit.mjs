@@ -16,12 +16,14 @@ try {
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#productGrid .product-image-stage img')).slice(0,2).every(img=>img.complete&&img.naturalWidth>0),null,{timeout:30000});
     const check=await page.evaluate(()=>({
       count:document.querySelectorAll('#productGrid .product-card').length,
+      deferred:document.querySelectorAll('#productGrid img[data-deferred-src]').length,
       firstImages:Array.from(document.querySelectorAll('#productGrid .product-image-stage img')).slice(0,2).map(img=>({url:img.currentSrc,loaded:img.naturalWidth>0})),
       viewport:innerWidth,
       scrollWidth:document.documentElement.scrollWidth,
       gridHeight:document.getElementById('productGrid').getBoundingClientRect().height
     }));
     assert.equal(check.count,24);
+    assert.ok(check.deferred>0,'Offscreen mobile photos must remain deferred before scrolling');
     assert.ok(check.firstImages.every(img=>img.loaded&&img.url.startsWith(locationOrigin(url))), 'First photo must load from local site');
     assert.ok(check.gridHeight>400,'Catalog layout height is unexpectedly small');
     assert.ok(check.scrollWidth<=check.viewport+2,'Mobile layout overflows horizontally');
@@ -53,6 +55,14 @@ try {
   await page.touchscreen.tap(point.x,point.y);
   await page.locator('.product-dialog[open]').waitFor({timeout:30000});
   assert.ok(await page.locator('#productDetail').textContent(),'Product details are empty');
+  await page.waitForFunction(()=>document.querySelector('#galleryMain')?.naturalWidth>0,null,{timeout:30000});
+  const galleryCount=await page.locator('#productDialog .thumbnail').count();
+  assert.ok(galleryCount>=2,'Expected multi-photo fixture');
+  await page.waitForFunction(()=>[...document.querySelectorAll('#productDialog .thumbnail img')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:30000});
+  const initial=await page.locator('#galleryMain').getAttribute('src');
+  await page.locator('#productDialog .thumbnail').nth(1).click();
+  await page.waitForFunction(before=>{const img=document.querySelector('#galleryMain');return img?.complete&&img.naturalWidth>0&&img.getAttribute('src')!==before},initial,{timeout:30000});
+  console.log('PASS: all product thumbnails loaded and second frame switched');
   assert.deepEqual(errors,[],'JavaScript page errors');
   console.log('PASS: product dialog, no uncaught JavaScript exceptions');
   await page.locator('#productDialog .dialog-close').click();
