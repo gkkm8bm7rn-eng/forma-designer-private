@@ -1,0 +1,26 @@
+name: Designer CSS visual equivalence
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare-css:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright pngjs
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Compare original and consolidated CSS on real catalog
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/forma-css-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do if curl -sSf http://127.0.0.1:8765/ >/dev/null; then break; fi; sleep 1; done
+          node scripts/check-designer-css-equivalence.mjs
