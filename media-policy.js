@@ -43,29 +43,47 @@ function curateGallery(product,variant){
   if(getComputedStyle(loader).position!=='fixed'){loader.remove();return}
 
   let observer=null,timer=null,finished=false;
+  const catalog=document.getElementById('catalog');
   const ready=()=>{
     const grid=document.getElementById('productGrid');
     const empty=document.getElementById('emptyState');
-    const count=document.getElementById('resultCount');
-    const countReady=!!(count&&!count.hidden&&!/загружаем/i.test(count.textContent||''));
-    return !!(grid?.children.length||empty&&!empty.hidden||countReady);
+    if(empty&&!empty.hidden&&!grid?.children.length)return true;
+    const cards=[...grid?.querySelectorAll('.product-card')||[]];
+    if(!cards.length)return false;
+    const required=cards.slice(0,window.matchMedia('(max-width:640px)').matches?2:4);
+    return required.every(card=>{
+      const img=card.querySelector('.product-image-stage img');
+      return Boolean(img?.complete&&img.naturalWidth>0);
+    });
   };
-  const finish=()=>{
+  const finish=reason=>{
     if(finished)return;
     finished=true;
     observer?.disconnect();
+    catalog?.removeEventListener('load',onChange,true);
+    catalog?.removeEventListener('error',onChange,true);
     if(timer)clearTimeout(timer);
+    loader.dataset.releaseReason=reason;
     loader.classList.add('is-done');
     window.setTimeout(()=>loader.remove(),420);
   };
+  const onChange=()=>{if(ready())finish('photos-ready')};
 
-  if(ready()){finish();return}
-  const catalog=document.getElementById('catalog');
-  if(catalog&&'MutationObserver'in window){
-    observer=new MutationObserver(()=>{if(ready())finish()});
-    observer.observe(catalog,{subtree:true,childList:true,attributes:true,characterData:true});
+  // Do not show white first-row cards just because the JSON rendered.
+  // Capture is required because image load/error events do not bubble.
+  if(ready()){finish('photos-ready');return}
+  if(catalog){
+    catalog.addEventListener('load',onChange,true);
+    catalog.addEventListener('error',onChange,true);
+    if('MutationObserver'in window){
+      observer=new MutationObserver(onChange);
+      observer.observe(catalog,{subtree:true,childList:true,attributes:true,attributeFilter:['src','hidden']});
+    }
   }
-  timer=window.setTimeout(finish,2600);
+  // Even on an unavailable image or a stalled connection, the catalog must
+  // become usable rather than trapping the visitor behind the startup veil.
+  timer=window.setTimeout(()=>finish('timeout'),5500);
+
 })();
 
 /* Delayed visual feedback for slow product images.
