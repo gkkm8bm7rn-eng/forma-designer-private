@@ -16,11 +16,11 @@ const RESOURCES=[
   },
   {
     "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
-    "sha256": "bb088244de9635db28ccec69f8572a8fa0f3d4d9d41ac58ae92ad9d528abb162"
+    "sha256": "7f7cdb47e062eaf9f787a0d700c674db014f5a86927982b77ba9edbad928e9f6"
   },
   {
     "url": "variants.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
-    "sha256": "fe57d73d3b73e2282fe074ebdbffcd787a120a7aa53cb48b025cf244ebb1866c"
+    "sha256": "d45a495f80f9200bb46959d7d4901ce14f7300a4d0d770930aa4b91b708c1bf0"
   },
   {
     "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
@@ -32,7 +32,7 @@ const RESOURCES=[
   },
   {
     "url": "cart-feedback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
-    "sha256": "2227016ce8239a15e4cc21366a14bb7dafc551299064f691233cfd7f32798835"
+    "sha256": "6337f7297abb6421cd8ae723f37327e24208854dfa815b96dd7023adf44c7fe7"
   },
   {
     "url": "data/releases/20261205-97b87afe8996c0bb-five-photos-v1-1207-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-archive-11216-11491-14148-dimensions-20261214/catalog-index.json",
