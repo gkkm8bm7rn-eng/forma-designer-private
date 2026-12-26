@@ -49,9 +49,10 @@ try{
   await first.locator('[data-favorite]').click();await first.locator('[data-add]').click();
   assert.equal(await p.locator('#favoritesCount').textContent(),'1');assert.equal(await p.locator('#cartCount').textContent(),'1');
   release='new';
-  await p.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
+  await p.evaluate(async()=>{window.__previousController=navigator.serviceWorker.controller;const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
   await p.waitForFunction(async()=>{const k=(await caches.keys()).find(n=>n.endsWith('-fastview1'));if(!k)return false;const c=await caches.open(k);return !!(await c.match(new URL('index.html',location.href)))},null,{timeout:90000});
-  await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r.active&&!r.installing&&!r.waiting},null,{timeout:90000});
+  await p.waitForFunction(()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller!==window.__previousController,null,{timeout:90000});
+  console.log('NEW_CONTROLLER_ACTIVATED');
   await p.reload();await ready(p);
   assert.ok(await p.evaluate(()=>typeof window.__previewPath==='function'));
   assert.equal(await p.locator('#favoritesCount').textContent(),'1');assert.equal(await p.locator('#cartCount').textContent(),'1');
