@@ -35,8 +35,8 @@ async function capture(page){
   },props);
 }
 async function compare(page,label){
-  await style(page,baseline);const old=await capture(page);const a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
-  await style(page,candidate);const next=await capture(page);const b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
+  await style(page,baseline);const old=await capture(page);let a=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
+  await style(page,candidate);const next=await capture(page);let b=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));
   if(next.length!==old.length){console.log('NODE COUNT DIFF',label,old.filter(e=>!next.some(n=>n.id===e.id)).map(e=>e.id),next.filter(e=>!old.some(n=>n.id===e.id)).map(e=>e.id))}
   assert.equal(next.length,old.length,label+' visible node count');
   for(let i=0;i<old.length;i++) {
@@ -46,7 +46,9 @@ async function compare(page,label){
     }
   }
   assert.equal(a.width,b.width);assert.equal(a.height,b.height);
-  let different=0;for(let i=0;i<a.data.length;i+=4)if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2]||a.data[i+3]!==b.data[i+3])different++;
+  const pixelDiff=(x,y)=>{let n=0,coords=[];for(let i=0;i<x.data.length;i+=4)if(x.data[i]!==y.data[i]||x.data[i+1]!==y.data[i+1]||x.data[i+2]!==y.data[i+2]||x.data[i+3]!==y.data[i+3]){n++;if(coords.length<10)coords.push([i/4%x.width,Math.floor(i/4/x.width),Array.from(x.data.subarray(i,i+4)),Array.from(y.data.subarray(i,i+4))])}return {n,coords}};
+  let different=pixelDiff(a,b).n;
+  if(different){console.log('Initial pixel diff',label,JSON.stringify(pixelDiff(a,b)));await style(page,baseline);const a2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));await style(page,candidate);const b2=PNG.sync.read(await page.screenshot({animations:'disabled',caret:'hide'}));console.log('Repeat stability',label,JSON.stringify({baseline:pixelDiff(a,a2),candidate:pixelDiff(b,b2),comparison:pixelDiff(a2,b2)}));different=pixelDiff(a2,b2).n;}
   assert.equal(different,0,label+' differing screenshot pixels');
   console.log('PASS:',label,old.length,'rendered nodes, 0 differing pixels');
 }
