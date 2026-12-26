@@ -103,7 +103,7 @@ function prioritizeImages(){
   var connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
   var weak=!!(connection&&(connection.saveData||connection.effectiveType==='slow-2g'||connection.effectiveType==='2g'));
   var mobile=window.matchMedia&&window.matchMedia('(max-width:640px)').matches;
-  var highCount=window.__criticalCardCount();
+  var highCount=window.__criticalCardCount?.()??(weak?(mobile?2:3):(mobile?4:6));
   document.querySelectorAll('#productGrid .product-image-stage img').forEach(function(img,index){
     var high=index<highCount;
     img.setAttribute('loading',high||img.hasAttribute('data-deferred-src')?'eager':'lazy');
