@@ -8,11 +8,11 @@ const RESOURCES=[
   },
   {
     "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16",
-    "sha256": "43e46eb70ede1257589c9695683065235322a69bc0d5fe6084e855284447dd89"
+    "sha256": "d3f3baae042c40e9cc93a633e1a14f2845a5a188c90e63d1ef996f5f78425b89"
   },
   {
     "url": "journal/header.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16",
-    "sha256": "2f01642b0e439e550fa2d06caf0a41853e09f62c19781371977af7ebf77e55bb"
+    "sha256": "15dada7019a21d6513b448f6b288f0a2b281a06efeca8b2147c020eb37ef1168"
   },
   {
     "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16",

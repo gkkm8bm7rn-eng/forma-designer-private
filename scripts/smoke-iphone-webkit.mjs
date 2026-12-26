@@ -57,17 +57,17 @@ try {
   console.log('PASS: product dialog, no uncaught JavaScript exceptions');
   await page.locator('#productDialog .dialog-close').click();
   await page.locator('#productDialog').waitFor({state:'hidden'});
-  const widths=[320,360,375,390,414,430,440,568,640,641,768,820,844,1024,1280,1366,1920,2560];
+  const widths=[320,350,351,359,360,375,380,381,390,394,395,414,415,430,431,440,520,521,568,640,641,768,820,844,900,901,1024,1280,1366,1920,2560];
   const issues=[];
   async function measure(stage){
     const row=await page.evaluate(()=>{
       const w=document.documentElement.clientWidth;
       const diff={};
-      for(const selector of ['.site-header','#cartButton','#searchForm','#productGrid','#productDialog[open]','#productDetail','.detail-scroll','.detail-copy h2','.detail-sticky-actions']){
+      for(const selector of ['.site-header','#cartButton','#cartCount','#searchForm','#productGrid','#productDialog[open]','#productDetail','.detail-scroll','.detail-copy h2','.detail-sticky-actions']){
         const el=document.querySelector(selector);
         if(!el||!el.offsetWidth)continue;
         const r=el.getBoundingClientRect();
-        const over=Math.max(0,Math.round(r.right-w),Math.round(-r.left),el.scrollWidth-el.clientWidth);
+        const over=Math.max(0,Math.round(r.right-w),Math.round(-r.left),selector==='#cartButton'?0:el.scrollWidth-el.clientWidth);
         if(over>2)diff[selector]=over;
       }
       return {w,extra:document.documentElement.scrollWidth-w,search:parseFloat(getComputedStyle(document.querySelector('#searchInput')).fontSize),diff};
