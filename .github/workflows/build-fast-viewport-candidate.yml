@@ -1,0 +1,45 @@
+name: Build lean FORMA viewport candidate
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  generate:
+    if: github.head_ref == 'candidate-fast-viewport-20261227' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install Pillow
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build candidate and test geometry, photos, links, cart, favorites, fallback and speed
+        run: node scripts/build-fast-viewport-candidate.mjs
+      - name: Persist tested candidate only to isolation branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html app.js variants.js cart-feedback.js media-policy.js sw.js assets/card-previews
+          git diff --cached --stat
+          git commit -m "Generate verified fast viewport candidate"
+          git push origin HEAD:refs/heads/candidate-fast-viewport-20261227
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: fast-viewport-candidate
+          path: |
+            index.html
+            app.js
+            variants.js
+            cart-feedback.js
+            media-policy.js
+            sw.js
+            assets/card-previews/
+          retention-days: 7
