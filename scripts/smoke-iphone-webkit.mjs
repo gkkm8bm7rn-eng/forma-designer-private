@@ -8,6 +8,15 @@ try {
   // Record exactly when the startup veil lets a real visitor see the catalog.
   await context.addInitScript(()=>{
     window.__photoLoaderRelease=null;
+    window.__swStarts=[];
+    if(navigator.serviceWorker){
+      const original=navigator.serviceWorker.register.bind(navigator.serviceWorker);
+      navigator.serviceWorker.register=function(...args){
+        const images=[...document.querySelectorAll('#productGrid .product-image-stage img')].slice(0,2);
+        window.__swStarts.push({loaded:images.filter(img=>img.complete&&img.naturalWidth>0).length,elapsed:performance.now()});
+        return original(...args);
+      };
+    }
     new MutationObserver(()=>{
       const loader=document.getElementById('siteLoader');
       if(!loader?.classList.contains('is-done')||window.__photoLoaderRelease)return;
@@ -18,6 +27,9 @@ try {
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
   const url='http://127.0.0.1:8765/?tetopt_internal=on';
+  // Controlled latency on a clean first visit (not a real cellular speed test).
+  const delayPhoto=async route=>{await new Promise(resolve=>setTimeout(resolve,700));await route.continue()};
+  await page.route('**/assets/products/**',delayPhoto);
   for (let visit=1;visit<=2;visit++){
     if(visit===1) await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
     else await page.reload({waitUntil:'domcontentloaded',timeout:45000});
@@ -27,7 +39,7 @@ try {
     const check=await page.evaluate(()=>({
       count:document.querySelectorAll('#productGrid .product-card').length,
       deferred:document.querySelectorAll('#productGrid img[data-deferred-src]').length,
-      firstImages:Array.from(document.querySelectorAll('#productGrid .product-image-stage img')).slice(0,2).map(img=>({url:img.currentSrc,loaded:img.naturalWidth>0})),
+      firstImages:Array.from(document.querySelectorAll('#productGrid .product-image-stage img')).slice(0,2).map(img=>({url:img.currentSrc,loaded:img.naturalWidth>0,priority:img.getAttribute('fetchpriority'),decoding:img.getAttribute('decoding')})),
       viewport:innerWidth,
       scrollWidth:document.documentElement.scrollWidth,
       gridHeight:document.getElementById('productGrid').getBoundingClientRect().height
@@ -37,6 +49,12 @@ try {
     assert.deepEqual(veil,{reason:'photos-ready',loaded:2},'Loader released before first photos: '+JSON.stringify(veil));
     await page.locator('#siteLoader').waitFor({state:'hidden',timeout:10000});
     console.log('PASS: startup animation waited for both first-row images');
+    assert.ok(check.firstImages.every(img=>img.priority==='high'&&img.decoding==='sync'),'First-row priorities were overwritten');
+    await page.waitForFunction(()=>window.__swStarts.length>0,null,{timeout:15000});
+    const backgroundStart=await page.evaluate(()=>window.__swStarts[0]);
+    assert.equal(backgroundStart.loaded,2,'Offline-cache setup competed with first-row photos');
+    console.log('PASS: offline setup started only after first-row images; '+JSON.stringify(backgroundStart));
+    if(visit===1)await page.unroute('**/assets/products/**',delayPhoto);
     assert.equal(check.count,24);
     assert.ok(check.deferred>0,'Offscreen mobile photos must remain deferred before scrolling');
     assert.ok(check.firstImages.every(img=>img.loaded&&img.url.startsWith(locationOrigin(url))), 'First photo must load from local site');
@@ -72,6 +90,7 @@ try {
   assert.ok(await page.locator('#productDetail').textContent(),'Product details are empty');
   await page.waitForFunction(()=>document.querySelector('#galleryMain')?.naturalWidth>0,null,{timeout:30000});
   const galleryCount=await page.locator('#productDialog .thumbnail').count();
+  assert.ok(await page.locator('#productDialog .thumbnail img').evaluateAll(imgs=>imgs.every(img=>img.getAttribute('loading')==='eager'&&img.getAttribute('fetchpriority')==='low')),'Thumbnail priorities were overwritten');
   assert.ok(galleryCount>=2,'Expected multi-photo fixture');
   await page.waitForFunction(()=>[...document.querySelectorAll('#productDialog .thumbnail img')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:30000});
   const initial=await page.locator('#galleryMain').getAttribute('src');
