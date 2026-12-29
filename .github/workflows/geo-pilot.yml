@@ -1,0 +1,66 @@
+name: GEO pilot integrity
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app.js
+            /journal/index.html
+            /scripts/build-geo-pilot.py
+            /scripts/check-geo-pilot.py
+            /geo-pilot/
+            /sitemap.xml
+            /data/releases/*/catalog-index.json
+            /data/releases/*/category-assignments.json
+            /data/releases/*/catalog-routing.json
+      - run: |
+          python3 scripts/build-geo-pilot.py --check
+          python3 scripts/check-geo-pilot.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /journal/index.html
+            /journal/journal.css
+            /journal/assets/cafe-600.jpg
+            /geo-pilot/
+            /scripts/check-geo-browser.py
+      - run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          python3 - <<'PY' > /tmp/geo-assets.txt
+          from pathlib import Path
+          import re,urllib.parse
+          paths=set()
+          for f in Path("geo-pilot").rglob("*.html"):
+              for path in re.findall(r'<img[^>]*src="https://gkkm8bm7rn-eng.github.io/forma-designer-private/([^"]+)"',f.read_text()):
+                  path=urllib.parse.unquote(path)
+                  assert path.startswith("assets/products/") and ".." not in path.split("/")
+                  paths.add("/"+path)
+          print("\n".join(sorted(paths)))
+          PY
+          git sparse-checkout add --stdin < /tmp/geo-assets.txt
+          python3 scripts/check-geo-browser.py ${{ matrix.engine }}
