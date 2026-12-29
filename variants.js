@@ -223,7 +223,7 @@ function cardTemplate(product,priorityIndex=Infinity){
 
 function detailGallery(images,name){
   const navigation=images.length>1?`<div class="gallery-navigation"><button class="gallery-nav previous" type="button" data-gallery-photo="-1" aria-label="Предыдущее фото">‹</button><button class="gallery-nav next" type="button" data-gallery-photo="1" aria-label="Следующее фото">›</button></div>`:'';
-  return`<div class="gallery" data-gallery-index="0"><div class="gallery-stage"><img class="gallery-main" id="galleryMain" src="${escapeAttr(imageUrl(images[0]))}" alt="${escapeAttr(stripModel(name))}" loading="eager" fetchpriority="high" decoding="async">${navigation}<span class="sr-only" data-gallery-status aria-live="polite">Фото 1 из ${images.length}</span></div><div class="thumbnails">${images.map((src,i)=>`<button class="thumbnail ${i===0?'active':''}" type="button" data-image="${escapeAttr(imageUrl(src))}" aria-label="Показать фото ${i+1} из ${images.length}"><img src="${escapeAttr(imageUrl(src))}" alt="Фото ${i+1}" loading="eager" fetchpriority="low" decoding="async"></button>`).join('')}</div></div>`;
+  return`<div class="gallery" data-gallery-index="0"><div class="gallery-stage"><img class="gallery-main" id="galleryMain" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Увеличить фото: ${escapeAttr(stripModel(name))}" style="cursor:zoom-in" src="${escapeAttr(imageUrl(images[0]))}" alt="${escapeAttr(stripModel(name))}" loading="eager" fetchpriority="high" decoding="async">${navigation}<span class="sr-only" data-gallery-status aria-live="polite">Фото 1 из ${images.length}</span></div><div class="thumbnails">${images.map((src,i)=>`<button class="thumbnail ${i===0?'active':''}" type="button" data-image="${escapeAttr(imageUrl(src))}" aria-label="Показать фото ${i+1} из ${images.length}"><img src="${escapeAttr(imageUrl(src))}" alt="Фото ${i+1}" loading="eager" fetchpriority="low" decoding="async"></button>`).join('')}</div></div>`;
 }
 
 function detailTemplate(product,variant){
@@ -336,6 +336,8 @@ document.addEventListener('pointerup',event=>{
   detailGallerySwipe=null;
   if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy))return;
   event.preventDefault();event.stopImmediatePropagation();
+  stage.dataset.suppressPhotoZoom='true';
+  setTimeout(()=>delete stage.dataset.suppressPhotoZoom,350);
   changeGalleryPhoto(stage.closest('.gallery'),dx<0?1:-1);
 },true);
 
@@ -343,3 +345,44 @@ document.addEventListener('click',event=>{
   if(!event.target.closest('[data-category-link]'))return;
   requestAnimationFrame(()=>$('#catalog').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
 });
+
+/* Accessible full-resolution photo viewer, created only when requested. */
+(function(){
+  let viewer=null,trigger=null;
+  function initViewer(){
+    if(viewer)return viewer;
+    const style=document.createElement('style');style.id='photo-lightbox-styles';
+    style.textContent=`
+      dialog#photoLightbox{box-sizing:border-box;position:fixed;inset:0;max-width:none;max-height:none;width:min(100%,1280px);height:min(100%,960px);margin:auto;padding:0;border:0;border-radius:0;background:#F0EDE9;color:#3D4246;overflow:hidden}
+      dialog#photoLightbox[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+      #photoLightbox::backdrop{background:rgba(32,32,32,.86)}
+      #photoLightbox .photo-lightbox-controls{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#F0EDE9;border-bottom:1px solid #DDD7D0}
+      #photoLightbox button{box-sizing:border-box;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #DDD7D0;border-radius:4px;background:#F4F0EB;color:#3D4246;font:inherit;cursor:pointer}
+      #photoLightbox .photo-lightbox-canvas{box-sizing:border-box;display:block;position:relative;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;background:#fff}
+      #photoLightbox .photo-lightbox-picture{box-sizing:border-box;display:block;height:100%;width:100%;object-fit:contain;object-position:center;background:#fff}
+      #photoLightbox.is-enlarged .photo-lightbox-picture{width:200%;height:200%;max-width:none;max-height:none;object-fit:contain;object-position:center}
+      @media(max-width:640px){dialog#photoLightbox{width:100%;height:100%;height:100dvh}}
+    `;
+    document.head.append(style);
+    viewer=document.createElement('dialog');viewer.id='photoLightbox';viewer.setAttribute('aria-label','Просмотр фотографии товара');
+    viewer.innerHTML='<header class="photo-lightbox-controls"><button type="button" data-lightbox-magnify aria-pressed="false">Увеличить +</button><button type="button" data-lightbox-close aria-label="Закрыть фотографию">×</button></header><div class="photo-lightbox-canvas"><img class="photo-lightbox-picture" alt=""></div>';
+    document.body.append(viewer);
+    const canvas=viewer.querySelector('.photo-lightbox-canvas'),photo=viewer.querySelector('img'),zoom=viewer.querySelector('[data-lightbox-magnify]');
+    function resetZoom(){viewer.classList.remove('is-enlarged');zoom.setAttribute('aria-pressed','false');zoom.textContent='Увеличить +';canvas.scrollTo(0,0)}
+    zoom.addEventListener('click',e=>{e.stopPropagation();const enlarged=viewer.classList.toggle('is-enlarged');zoom.setAttribute('aria-pressed',String(enlarged));zoom.textContent=enlarged?'Уменьшить −':'Увеличить +';if(enlarged)requestAnimationFrame(()=>canvas.scrollTo(Math.max(0,(canvas.scrollWidth-canvas.clientWidth)/2),Math.max(0,(canvas.scrollHeight-canvas.clientHeight)/2)));else canvas.scrollTo(0,0)});
+    viewer.querySelector('[data-lightbox-close]').addEventListener('click',e=>{e.stopPropagation();viewer.close()});
+    viewer.addEventListener('cancel',e=>{e.preventDefault();viewer.close()});
+    viewer.addEventListener('close',()=>{resetZoom();photo.removeAttribute('src');if(trigger?.isConnected)try{trigger.focus({preventScroll:true})}catch{trigger.focus()};trigger=null});
+    document.getElementById('productDialog')?.addEventListener('close',()=>{if(viewer.open)viewer.close()});
+    return viewer;
+  }
+  function open(image){
+    if(!image?.getAttribute('src')||!document.getElementById('productDialog')?.open)return;
+    const d=initViewer();
+    if(typeof d.showModal!=='function'||d.open)return;
+    trigger=image;const photo=d.querySelector('img');photo.src=image.currentSrc||image.src;photo.alt=image.alt;
+    d.showModal();d.querySelector('[data-lightbox-close]').focus();
+  }
+  document.addEventListener('click',e=>{const image=e.target.closest?.('#productDialog #galleryMain');if(!image||image.closest('.gallery-stage')?.dataset.suppressPhotoZoom)return;e.preventDefault();e.stopImmediatePropagation();open(image)},true);
+  document.addEventListener('keydown',e=>{const image=e.target.closest?.('#productDialog #galleryMain');if(!image||!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();open(image)},true);
+})();

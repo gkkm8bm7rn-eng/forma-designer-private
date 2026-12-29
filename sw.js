@@ -1,37 +1,37 @@
 /* One immutable catalog snapshot and matching shell. Never mix revisions. */
-const SHELL_VERSION="20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1";
+const SHELL_VERSION="20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1";
 const RESOURCES=[
   {
-    "url": "index.html?release=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "index.html?release=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "key": "index.html",
-    "sha256": "618d21431939fd079230ba4018f6ae74a9c6a50a13813f4a8d0c49bcc9845632"
+    "sha256": "799cec66e12e593f206267d1f7fa9b876a5a2af9b73903f8fdbe16af14c6b5f6"
   },
   {
-    "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "storefront.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "008d8779cb285ac25236536617241e8bcafb6b7e949415df4a80cf804a346b6c"
   },
   {
-    "url": "journal/header.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "journal/header.css?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "15dada7019a21d6513b448f6b288f0a2b281a06efeca8b2147c020eb37ef1168"
   },
   {
-    "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "media-policy.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "7f7cdb47e062eaf9f787a0d700c674db014f5a86927982b77ba9edbad928e9f6"
   },
   {
-    "url": "variants.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
-    "sha256": "d45a495f80f9200bb46959d7d4901ce14f7300a4d0d770930aa4b91b708c1bf0"
+    "url": "variants.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
+    "sha256": "0e0761da19060482d1b341fee10ab7ddf0b543d5efc157c4d89fa9371c42eda0"
   },
   {
-    "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "app.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "1f770f86b5c932d90cc7c2c5e3e8512a871d71b832b65b8055a8619ad7c9ed52"
   },
   {
-    "url": "search-fallback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "search-fallback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "4cc7168e260f63ebe0ecfa67ac2c16016bbb8049bb3c19d8d44b6db8a73f236e"
   },
   {
-    "url": "cart-feedback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1",
+    "url": "cart-feedback.js?v=20261205-common-be55119f019179d1-five-photos-v1-1207-paired-swatches-v1-remove-25050-25052-25054-archive-shoehorns-1209-remove-chair-chair-sets-journal01-archive-11216-11491-14148-prices-no-percent-20261214-dimensions-20261214-catalog-card-specs-20261215-cart-v2-focus16-fluid1-photoqueue2-loader-cssclean1-fastview1-photozoom1",
     "sha256": "6337f7297abb6421cd8ae723f37327e24208854dfa815b96dd7023adf44c7fe7"
   },
   {
