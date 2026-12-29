@@ -64,3 +64,10 @@ jobs:
           PY
           git sparse-checkout add --stdin < /tmp/geo-assets.txt
           python3 scripts/check-geo-browser.py ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium'
+        with:
+          name: geo-preview
+          path: /tmp/geo-previews/*.png
+          retention-days: 7
+          if-no-files-found: error

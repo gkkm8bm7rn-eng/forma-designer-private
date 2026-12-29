@@ -41,6 +41,12 @@ with sync_playwright() as p:
    for img in page.locator('img').all():
     img.scroll_into_view_if_needed()
     img.evaluate('(i) => i.decode()')
+   if args.engine=='chromium' and width in [390,1440] and f.parent.relative_to(root).as_posix() in ['geo-pilot','geo-pilot/products/model-101/266']:
+    page.evaluate('scrollTo(0,0)')
+    shot=Path('/tmp/geo-previews')
+    shot.mkdir(exist_ok=True)
+    label='overview' if f.parent.relative_to(root).as_posix()=='geo-pilot' else 'product'
+    page.screenshot(path=str(shot/f'{label}-{width}.png'),full_page=True)
   page.goto(base+'journal/')
   assert page.locator('a[href="./01/"]').count()==2
   page.get_by_role('link',name='Подборка мебели для дизайнеров и комплектаторов').click()
