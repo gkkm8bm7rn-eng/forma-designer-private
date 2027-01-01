@@ -152,5 +152,24 @@ for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
   }finally{await browser.close()}
 }
 
+// Explicit regression: old selected/open hover gradients must never override the final palette.
+for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
+  const browser=await engine.launch({headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    await page.setContent('<main id="top"><div class="mobile-category-shell"><div class="mobile-category-accordion"><div class="mobile-category-section"><button class="mobile-category-trigger" aria-expanded="false"><span class="mobile-category-icon"></span><span class="mobile-category-name">HoReCa</span><small>109</small></button></div></div></div></main>');
+    await page.addStyleTag({content:candidate});
+    const trigger=page.locator('.mobile-category-trigger');
+    for(const state of ['open','selected','open selected']){
+      await page.evaluate(state=>{document.querySelector('.mobile-category-section').className='mobile-category-section '+state;document.querySelector('.mobile-category-trigger').setAttribute('aria-expanded',state.includes('open')?'true':'false')},state);
+      await page.mouse.move(388,840);
+      assert.equal(await trigger.evaluate(e=>getComputedStyle(e).backgroundImage),'none',name+' '+state+' normal background');
+      await trigger.hover();
+      assert.equal(await trigger.evaluate(e=>getComputedStyle(e).backgroundImage),'none',name+' '+state+' hover background');
+      assert.equal(await trigger.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(221, 216, 210)',name+' '+state+' hover palette');
+    }
+    console.log('PASS:',name,'mobile opened/selected category hover palette');
+  }finally{await browser.close()}
+}
 console.log('FINAL PIXEL ISSUES',JSON.stringify(pixelIssues));
 assert.deepEqual(pixelIssues,[],'Strict visual differences remain');
